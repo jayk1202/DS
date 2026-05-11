@@ -1,0 +1,1928 @@
+I am using eclipse to run programs.Now explain is above assignment along with their code ,explain functions used .working of code,explain each line of code why this line ,what it does .Provide what commands used to run each assignment .what jar files needed & how to get them provide all steps .Explain as If I dont know anyhting.                                                                                              import mpi.*;
+
+public class DistributedSum {
+
+    public static void main(String[] args) throws MPIException {
+
+        MPI.Init(args);
+
+        int rank = MPI.COMM_WORLD.Rank();
+
+        int size = MPI.COMM_WORLD.Size();
+
+        int[] array = {1,2,3,4,5,6,7,8,9,10};
+
+        int n = array.length;
+
+        int local_n = n / size;
+
+        int remainder = n % size;
+
+        int[] local_array =
+                new int[local_n + (rank < remainder ? 1 : 0)];
+
+        int offset =
+                rank * local_n + Math.min(rank, remainder);
+
+        for (int i = 0; i < local_array.length; i++) {
+
+            local_array[i] = array[offset + i];
+        }
+
+        int local_sum = 0;
+
+        for (int i = 0; i < local_array.length; i++) {
+
+            local_sum += local_array[i];
+        }
+
+        int[] global_sums = new int[size];
+
+        MPI.COMM_WORLD.Allgather(
+                new int[]{local_sum},
+                0,
+                1,
+                MPI.INT,
+                global_sums,
+                0,
+                1,
+                MPI.INT);
+
+        if(rank == 0) {
+
+            System.out.println("Number of Processes: " + size);
+
+            System.out.println("\nIntermediate Sums:");
+
+            int sum = 0;
+
+            for(int i=0;i<size;i++) {
+
+                sum += global_sums[i];
+
+                System.out.println(
+                        "Process " + i +
+                                ": " + global_sums[i]);
+            }
+
+            System.out.println("\nTotal Sum: " + sum);
+        }
+
+        MPI.Finalize();
+    }
+}                                                                                                                                  ASSIGNMENT NO. 4
+
+Title: Message Passing Interface (MPI)
+Aim: Develop a distributed system, to find sum of N elements in an array by distributing N/n
+elements to n number of processors MPI or OpenMP. Demonstrate by displaying the
+intermediate sums calculated at different processors
+Objective:
+1. To introduce you to the fundamentals of MPI.
+2. To understand widely used standard for writing message passing programs.
+Tools / Environment:
+Java Programming Environment, JDK1.8 or higher, MPI Library (mpi.jar), MPJ Express
+(mpj.jar)
+Related Theory:
+Message passing is a popularly renowned mechanism to implement parallelism in applications;
+it is also called MPI. The MPI interface for Java has a technique for identifying the user and
+helping in lower startup overhead. It also helps in collective communication and could be
+executed on both shared memory and distributed systems. MPJ is a familiar Java API for MPI
+implementation. mpiJava is the near flexible Java binding for MPJ standards.
+Currently developers can produce more efficient and effective parallel applications using
+message passing.
+
+A basic prerequisite for message passing is a good communication API. Java comes with various
+ready-made packages for communication, notably an interface to BSD sockets, and the Remote
+Method Invocation (RMI) mechanism. The parallel computing world is mainly concerned with
+symmetric' communication, occurring in groups of interacting peers. This symmetric model of
+communication is captured in the successful Message Passing Interface standard (MPI).
+
+Message-Passing Interface Basics:
+Every MPI program must contain the preprocessor directive:
+#include <mpi.h>
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 24
+The mpi.h file contains the definitions and declarations necessary for compiling an MPI
+program.
+
+MPI_Init initializes the execution environment for MPI. It is a “share nothing” modality in
+which the outcome of any one of the concurrent processes can in no way be influenced by the
+intermediate results of any of the other processes. Command has to be called before any other
+MPI call is made, and it is an error to call it more than a single time within the program.
+MPI_Finalize cleans up all the extraneous mess that was first put into place by MPI_Init.
+
+The principal weakness of this limited form of processing is that the processes on different nodes
+run entirely independent of each other. It cannot enable capability or coordinated computing. To
+get the different processes to interact, the concept of communicators is needed. MPI
+programs are made up of concurrent processes executing at the same time that in almost all cases
+
+are also communicating with each other. To do this, an object called the “communicator” is
+provided by MPI. Thus the user may specify any number of communicators within an MPI
+program, each with its own set of processes. “MPI_COMM_WORLD” communicator contains
+all the concurrent processes making up an MPI program.
+The size of a communicator is the number of processes that makes up the particular
+communicator. The following function call provides the value of the number of processes of the
+specified communicator:
+int MPI_Comm_size(MPI_Comm comm, int _size).
+The function "MPI_Comm_size” required to return the number of processes; int size.
+MPI_Comm_size(MPI_COMM_WORLD,&size); This will put the total number of processes in
+the MPI_COMM_WORLD communicator in the variable size of the process data context. Every
+process within the communicator has a unique ID referred to as its “rank”. MPI system
+automatically and arbitrarily assigns a unique positive integer value, starting with 0, to all the
+processes within the communicator. The MPI command to determine the process rank is:
+int MPI_Comm_rank (MPI_Comm comm, int _rank).
+
+The send function is used by the source process to define the data and establish the connection
+of the message. The send construct has the following syntax:
+
+int MPI_Send (void _message, int count, MPI_Datatype datatype, int dest, int tag,
+MPI_Comm comm)
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 25
+The first three operands establish the data to be transferred between the source and destination
+processes. The first argument points to the message content itself, which may be a simple scalar
+or a group of data. The message data content is described by the next two arguments. The second
+operand specifies the number of data elements of which the message is composed. The third
+operand indicates the data type of the elements that make up the message.
+
+The receive command (MPI_Recv) describes both the data to be transferred and the connection
+to be established. The MPI_Recv construct is structured as follows:
+int MPI_Recv (void _message, int count, MPI_Datatype datatype, int source, int tag,
+MPI_Comm comm, MPI_Status _status)
+The source field designates the rank of the process sending the message.
+
+Communication Collectives: Communication collective operations can dramatically expand
+interprocess communication from point-to-point to n-way or all-way data exchanges.
+The scatter operation: The scatter collective communication pattern, like broadcast, shares data
+of one process (the root) with all the other processes of a communicator. But in this case it
+partitions a set of data of the root process into subsets and sends one subset to each of the
+processes. Each receiving process gets a different subset, and there are as many subsets as there
+are processes. In this example the send array is A and the receive array is B. B is initialized to 0.
+The root process (process 0 here) partitions the data into subsets of length 1 and sends each
+subset to a separate process.
+MPJ Express is an open source Java message passing library that allows application developers
+to write and execute parallel applications for multicore processors and compute clusters /
+clouds. The software is distributed under the MIT (a variant of the LGPL) license. MPJ Express
+is a message passing library that can be used by application developers to execute their parallel
+Java applications on compute clusters or network of computers.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 26
+MPJ Express is essentially a middleware that supports communication between individual
+processors of clusters. The programming model followed by MPJ Express is Single Program
+
+Multiple Data (SPMD).
+The multicore configuration is meant for users who plan to write and execute parallel Java
+applications using MPJ Express on their desktops or laptops which contains shared memory and
+multicore processors. In this configuration, users can write their message passing parallel
+application using MPJ Express and it will be ported automatically on multicore processors. We
+except that users can first develop applications on their laptops and desktops using multicore
+configuration, and then take the same code to distributed memory platforms
+
+Designing the solution:
+While designing the solution, we have considered the multi-core architecture as per shown in the
+diagram below. The communicator has processes as per input by the user. MPI program will
+execute the sequence as per the supplied processes and the number of processor cores available
+for the execution.
+
+Implementing the solution:
+1. For implementing the MPI program in multi-core environment, we need to install MPJ
+express library.
+a. Download MPJ Express (mpj.jar) and unpack it.
+b. Set MPJ_HOME and PATH environment variables:
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 27
+
+c. export MPJ_HOME=/path/to/mpj/
+d. export PATH=$MPJ_HOME/bin:$PATH
+
+2. Write Hello World parallel Java program and save it as HelloWorld.java (Asign2.java).
+3. Compile a simple Hello World (Asign) parallel Java program
+4. Running MPJ Express in the Multi-core Configuration.
+
+Conclusion:
+Thus Student develop a distributed system application, to find sum of N elements in an array by
+distributing N/n elements to n number of processors MPI or OpenMP. Demonstrate by
+displaying the intermediate sums calculated at different processors.
+
+Outcome:
+1. Students learn fundamentals of parallel programming and MPI.
+2. Students design parallel algorithms and write parallel programs using the MPI library.
+
+FAQ:
+1. What is use of MPI?
+2. Application in which we are using MPI?
+3. Why we are providing rank to process in MPI.
+4. Explain MPI operations.
+5. Explain Different data types of MPI.
+6. Draw MPI architecture.
+7. What is MPI_ABORT?
+8. What is MPI_FINALIZE
+9. What is difference MPI_ABORT and MPI_FINALIZE
+Assignment No. 4 – MPI (Message Passing Interface)
+Aim
+
+To find the sum of array elements using multiple processors/processes in parallel using MPI and display:
+
+Intermediate sums of each process
+Final total sum
+1. What is MPI?
+
+MPI stands for Message Passing Interface.
+
+It is used in parallel programming where:
+
+Many processors/processes work together
+Each process handles a small part of work
+Finally results are combined
+
+Example:
+Suppose array has 10 elements:
+
+1 2 3 4 5 6 7 8 9 10
+
+If there are 2 processes:
+
+Process 0 handles first half
+Process 1 handles second half
+
+Then:
+
+Process 0 sum = 15
+Process 1 sum = 40
+
+Final sum:
+
+15 + 40 = 55
+
+This is called distributed computing.
+
+2. What is MPJ Express?
+
+Java does not directly support MPI.
+
+So we use:
+
+MPJ Express
+
+It is a Java library for MPI programming.
+
+It provides:
+
+mpi.jar
+runtime commands
+communication between processes
+3. Required Software
+
+You need:
+
+Software	Purpose
+Java JDK 8 or higher	Run Java
+Eclipse	IDE
+MPJ Express	MPI library
+mpi.jar / mpj.jar	Required library
+4. Folder Structure in Eclipse
+
+Your project:
+
+MPI
+ ├── src
+ │    └── DistributedSum.java
+ ├── Referenced Libraries
+ │    ├── log4j-1.2.11.jar
+ │    └── mpj.jar
+5. Required JAR Files
+
+You need mainly:
+
+JAR File	Purpose
+mpj.jar	MPI functions
+log4j.jar	Logging support
+6. How to Download MPJ Express
+Step 1:
+
+Download MPJ Express from:
+
+MPJ Express Official Website
+
+OR GitHub:
+
+MPJ Express GitHub
+
+7. Installation Steps
+Step 1:
+
+Extract ZIP file
+
+Example:
+
+C:\mpj
+Step 2:
+
+Inside folder you will see:
+
+bin
+lib
+src
+doc
+Step 3:
+
+Add JAR files in Eclipse
+
+In Eclipse:
+
+Right Click Project → Build Path → Configure Build Path
+
+Then:
+
+Libraries → Add External JARs
+
+Add:
+
+mpj/lib/mpj.jar
+mpj/lib/log4j-1.2.11.jar
+8. Environment Variables (Optional)
+Add MPJ_HOME
+
+Variable:
+
+MPJ_HOME = C:\mpj
+
+Add to PATH:
+
+C:\mpj\bin
+9. Understanding Your Program
+
+Your program:
+
+import mpi.*;
+
+This imports MPI package.
+
+Without this:
+
+MPI functions cannot be used
+FULL CODE EXPLANATION
+Line 1
+import mpi.*;
+Meaning
+
+Imports all MPI classes and functions.
+
+Why needed?
+
+To use:
+
+MPI.Init()
+Rank()
+Size()
+Allgather()
+Finalize()
+Line 2
+public class DistributedSum {
+Meaning
+
+Class name is DistributedSum.
+
+Java program starts from this class.
+
+Line 3
+public static void main(String[] args) throws MPIException {
+Meaning
+
+Main function.
+
+Program execution starts here.
+
+throws MPIException
+
+Handles MPI-related errors.
+
+Without this:
+compiler error may come.
+
+MPI Initialization
+MPI.Init(args);
+Very Important
+
+Starts MPI environment.
+
+Every MPI program MUST start with:
+
+MPI.Init()
+What happens internally?
+
+MPI:
+
+creates processes
+assigns ranks
+initializes communication
+Process Rank
+int rank = MPI.COMM_WORLD.Rank();
+Meaning
+
+Gets process ID.
+
+Each process gets unique rank.
+
+Example:
+
+Process 0
+Process 1
+Process 2
+Process Size
+int size = MPI.COMM_WORLD.Size();
+Meaning
+
+Gets total number of processes.
+
+Example:
+If running:
+
+mpjrun.bat -np 4
+
+Then:
+
+size = 4
+Array Creation
+int[] array = {1,2,3,4,5,6,7,8,9,10};
+
+Array whose sum we calculate.
+
+Length of Array
+int n = array.length;
+
+Stores:
+
+n = 10
+Elements Per Process
+int local_n = n / size;
+Meaning
+
+How many elements each process gets.
+
+Example:
+
+10 elements
+2 processes
+
+Then:
+
+local_n = 5
+Remainder Elements
+int remainder = n % size;
+
+If array cannot divide equally.
+
+Example:
+
+10 elements
+3 processes
+
+Then:
+
+remainder = 1
+
+Extra element distributed to early processes.
+
+Local Array
+int[] local_array =
+        new int[local_n + (rank < remainder ? 1 : 0)];
+Very Important
+
+Each process creates its own small array.
+
+Ternary Operator
+(rank < remainder ? 1 : 0)
+
+Means:
+
+If rank < remainder
+add 1 extra element
+otherwise add 0
+Offset Calculation
+int offset =
+        rank * local_n + Math.min(rank, remainder);
+Meaning
+
+Determines starting index for each process.
+
+Example
+
+For:
+
+10 elements
+3 processes
+
+Distribution:
+
+P0 → 1 2 3 4
+P1 → 5 6 7
+P2 → 8 9 10
+
+Offset decides from where process starts.
+
+Copy Elements
+for (int i = 0; i < local_array.length; i++) {
+    local_array[i] = array[offset + i];
+}
+Meaning
+
+Copies assigned elements into local array.
+
+Local Sum
+int local_sum = 0;
+
+Variable to store sum of current process.
+
+Calculate Local Sum
+for (int i = 0; i < local_array.length; i++) {
+    local_sum += local_array[i];
+}
+Meaning
+
+Adds elements of local array.
+
+Global Sums Array
+int[] global_sums = new int[size];
+
+Stores sums from ALL processes.
+
+Example:
+
+[15,40]
+Allgather Operation
+MPI.COMM_WORLD.Allgather(
+        new int[]{local_sum},
+        0,
+        1,
+        MPI.INT,
+        global_sums,
+        0,
+        1,
+        MPI.INT);
+MOST IMPORTANT PART
+What is Allgather?
+
+Collects data from ALL processes and shares with ALL.
+
+Parameters Explanation
+1st Parameter
+new int[]{local_sum}
+
+Data to send.
+
+2nd Parameter
+0
+
+Starting index in send buffer.
+
+3rd Parameter
+1
+
+Number of elements sent.
+
+4th Parameter
+MPI.INT
+
+Datatype is integer.
+
+5th Parameter
+global_sums
+
+Receive array.
+
+6th Parameter
+0
+
+Starting index in receive buffer.
+
+7th Parameter
+1
+
+Receive 1 integer from each process.
+
+8th Parameter
+MPI.INT
+
+Datatype.
+
+Rank 0 Check
+if(rank == 0)
+
+Only process 0 prints final output.
+
+Why?
+Otherwise all processes print same output repeatedly.
+
+Print Number of Processes
+System.out.println("Number of Processes: " + size);
+Intermediate Sums
+System.out.println("\nIntermediate Sums:");
+Final Sum Variable
+int sum = 0;
+Loop Through All Sums
+for(int i=0;i<size;i++) {
+
+Iterates through all process sums.
+
+Add Global Sum
+sum += global_sums[i];
+
+Final total calculation.
+
+Print Process Sum
+System.out.println(
+        "Process " + i +
+                ": " + global_sums[i]);
+
+Example:
+
+Process 0 : 15
+Process 1 : 40
+Print Final Sum
+System.out.println("\nTotal Sum: " + sum);
+
+Output:
+
+Total Sum: 55
+Finalize MPI
+MPI.Finalize();
+Meaning
+
+Ends MPI environment.
+
+Must be called at end.
+
+Releases:
+
+memory
+communication resources
+WORKING OF PROGRAM
+
+Suppose:
+
+Processes = 2
+
+Array:
+
+1 2 3 4 5 6 7 8 9 10
+Process 0
+
+Gets:
+
+1 2 3 4 5
+
+Sum:
+
+15
+Process 1
+
+Gets:
+
+6 7 8 9 10
+
+Sum:
+
+40
+Allgather
+
+Collects:
+
+[15,40]
+Final Output
+Number of Processes: 2
+
+Intermediate Sums:
+Process 0: 15
+Process 1: 40
+
+Total Sum: 55
+How To Compile & Run In Eclipse
+Method 1 (Recommended)
+Step 1
+
+Write program in Eclipse.
+
+Step 2
+
+Save file:
+
+DistributedSum.java
+Step 3
+
+Open Command Prompt
+
+Go to project src folder:
+
+cd path_to_project\src
+
+Example:
+
+cd C:\Users\Yash\eclipse-workspace\MPI\src
+Compile Command
+javac -cp ".;C:\mpj\lib\mpj.jar" DistributedSum.java
+Run Command
+mpjrun.bat -np 4 DistributedSum
+Explanation
+-np 4
+
+Runs 4 processes.
+
+Example Output
+Number of Processes: 4
+
+Intermediate Sums:
+Process 0: 6
+Process 1: 15
+Process 2: 24
+Process 3: 10
+
+Total Sum: 55
+Important MPI Functions Used
+Function	Purpose
+MPI.Init()	Starts MPI
+Rank()	Gets process ID
+Size()	Gets total processes
+Allgather()	Collects data from all processes
+MPI.Finalize()	Ends MPI
+OOP Concepts Used
+Concept	Where Used
+Class	DistributedSum
+Object	MPI.COMM_WORLD
+Method	Init(), Rank(), Size()
+Array	int[]
+Encapsulation	MPI library internally
+Abstraction	MPI hides communication complexity
+Important Viva Questions & Answers
+1. What is MPI?
+
+MPI is Message Passing Interface used for parallel programming and communication between processes.
+
+2. Why MPI is used?
+
+To increase speed and efficiency using parallel execution.
+
+3. What is Rank?
+
+Unique ID of each process.
+
+4. What is Size?
+
+Total number of processes.
+
+5. Difference between MPI_Finalize and MPI_Abort?
+MPI_Finalize	MPI_Abort
+Normal termination	Forcefully stops
+Cleans resources	Emergency stop
+6. What is communicator?
+
+Group of communicating processes.
+
+7. What is MPI_COMM_WORLD?
+
+Default communicator containing all processes.
+
+8. What is SPMD?
+
+Single Program Multiple Data.
+
+Same program runs on multiple processors with different data.
+
+9. Why use Allgather?
+
+To collect data from all processes.
+
+10. What happens if MPI.Init() not used?
+
+MPI program will fail.
+
+Examiner May Ask
+Difference between MPI and OpenMP
+Why parallel programming needed?
+What is distributed computing?
+Explain Allgather
+Explain process synchronization
+Difference between scatter and gather
+What is deadlock?
+What is message passing?
+What are collective communications?
+Explain multicore execution
+
+Excellent — your Eclipse configuration is almost correct.
+Now I will explain EVERYTHING from your screenshots like a beginner.
+
+What You Are Doing Here
+
+You are using:
+
+Eclipse + MPJ Express
+
+to run:
+
+MPI Parallel Java Program
+
+Your program:
+
+DistributedSum.java
+
+Goal:
+
+Run multiple processes
+Each process calculates partial sum
+Combine all sums
+Understanding Your Screenshot
+
+You opened:
+
+Run → External Tools → External Tools Configurations
+
+This is needed because:
+
+MPI programs DO NOT run like normal Java programs
+They must run using:
+mpjrun.bat
+
+which creates multiple parallel Java processes.
+
+SCREENSHOT 1 EXPLANATION
+
+You configured:
+
+Field	Meaning
+Location	Path of mpjrun.bat
+Working Directory	Where your .class file exists
+Arguments	MPI run command
+1. LOCATION FIELD
+
+Your value:
+
+C:\Users\Yash\Downloads\mpj-v0_44\bin\mpjrun.bat
+Meaning
+
+This is the MPI runner.
+
+When you click RUN:
+Eclipse actually executes:
+
+mpjrun.bat
+What mpjrun.bat Does
+
+It:
+
+Starts MPI environment
+Creates multiple JVMs
+Assigns process ranks
+Handles communication
+
+Without this:
+MPI program cannot run.
+
+2. WORKING DIRECTORY
+
+Your value:
+
+${workspace_loc:/Assignment3/src}
+Meaning
+
+This is the folder where:
+
+DistributedSum.class
+
+exists.
+
+Why Needed?
+
+Because mpjrun searches for:
+
+DistributedSum.class
+
+inside this folder.
+
+3. ARGUMENTS FIELD
+
+Your value:
+
+-np 6 DistributedSum
+
+This is MOST IMPORTANT.
+
+Meaning of -np 6
+np = number of processes
+
+You are creating:
+
+6 parallel processes
+Meaning of DistributedSum
+
+Tells MPI:
+
+Run this Java class
+
+Equivalent command:
+
+mpjrun.bat -np 6 DistributedSum
+What Happens Internally
+
+MPI creates:
+
+Process	Rank
+Process 1	0
+Process 2	1
+Process 3	2
+Process 4	3
+Process 5	4
+Process 6	5
+
+Each process executes SAME PROGRAM.
+
+This is called:
+
+SPMD
+
+(Single Program Multiple Data)
+
+SCREENSHOT 2 EXPLANATION
+
+You added:
+
+MPJ_HOME
+
+Variable:
+
+MPJ_HOME = C:\Users\Yash\Downloads\mpj-v0_44
+What is MPJ_HOME?
+
+Environment variable storing MPJ installation path.
+
+Why Needed?
+
+MPJ internally uses:
+
+libraries
+config files
+runtime files
+
+It locates them using:
+
+MPJ_HOME
+Why “Append environment to native environment” Selected?
+
+Correct option.
+
+Means:
+
+Keep Windows environment variables
++
+Add MPJ_HOME
+
+If second option selected:
+
+existing variables removed
+Java may not work properly
+COMPLETE FLOW OF EXECUTION
+
+When you click RUN:
+
+STEP 1
+
+Eclipse runs:
+
+mpjrun.bat -np 6 DistributedSum
+STEP 2
+
+mpjrun.bat starts:
+
+6 JVM processes
+STEP 3
+
+Each process executes:
+
+MPI.Init(args);
+
+MPI environment starts.
+
+STEP 4
+
+Each process gets:
+
+rank
+
+Example:
+
+Process 0
+Process 1
+...
+Process 5
+STEP 5
+
+Array divided among processes.
+
+Example:
+
+Array:
+1 2 3 4 5 6 7 8 9 10
+Distribution Example
+
+With 6 processes:
+
+Rank	Elements
+0	1 2
+1	3 4
+2	5 6
+3	7 8
+4	9
+5	10
+Each Process Calculates Local Sum
+Rank	Sum
+0	3
+1	7
+2	11
+3	15
+4	9
+5	10
+Allgather Operation
+
+MPI combines:
+
+[3,7,11,15,9,10]
+
+into:
+
+global_sums[]
+Rank 0 Prints Output
+
+Only:
+
+if(rank == 0)
+
+prints final result.
+
+Otherwise:
+all processes print repeatedly.
+
+EXPECTED OUTPUT
+Number of Processes: 6
+
+Intermediate Sums:
+Process 0: 3
+Process 1: 7
+Process 2: 11
+Process 3: 15
+Process 4: 9
+Process 5: 10
+
+Total Sum: 55
+HOW .class FILE IS CREATED
+
+When you save/run Java:
+
+DistributedSum.java
+
+Java compiler creates:
+
+DistributedSum.class
+
+This bytecode runs inside JVM.
+
+MPI actually executes:
+
+DistributedSum.class
+
+NOT .java.
+
+WHY WE USE EXTERNAL TOOLS
+
+Normal Java Run:
+
+Runs only ONE JVM
+
+MPI needs:
+
+Multiple JVMs
+
+Therefore:
+
+External Tools Configuration
+
+is required.
+
+IMPORTANT FILES IN MPJ
+
+Inside:
+
+mpj-v0_44
+bin Folder
+
+Contains:
+
+mpjrun.bat
+
+Used to run MPI programs.
+
+lib Folder
+
+Contains:
+
+mpj.jar
+
+Provides MPI functions.
+
+conf Folder
+
+Contains configuration files.
+
+docs Folder
+
+Documentation.
+
+WHY mpj.jar NEEDED
+
+Without:
+
+mpj.jar
+
+Compiler will not recognize:
+
+MPI.Init()
+MPI.Finalize()
+MPI.COMM_WORLD
+
+You get:
+
+package mpi does not exist
+WHY log4j.jar NEEDED
+
+Used internally for:
+
+logging
+debugging
+runtime messages
+
+Not directly used by your code.
+
+HOW TO ADD JAR FILES IN ECLIPSE
+Step 1
+
+Right Click Project
+
+Step 2
+Build Path
+→ Configure Build Path
+Step 3
+Libraries
+→ Add External JARs
+Step 4
+
+Add:
+
+mpj.jar
+log4j-1.2.11.jar
+IMPORTANT MPI CONCEPTS
+1. Process
+
+Independent running instance.
+
+2. Rank
+
+Unique process ID.
+
+3. Communicator
+
+Group of communicating processes.
+
+4. MPI_COMM_WORLD
+
+Default communicator containing ALL processes.
+
+5. Parallelism
+
+Multiple tasks executed simultaneously.
+
+WHY MPI IS FAST
+
+Instead of:
+
+1 processor doing all work
+
+multiple processors divide work.
+
+Thus:
+
+faster execution
+efficient CPU utilization
+EXAMINER QUESTIONS FROM YOUR SCREENSHOT
+Q1. Why use External Tools?
+
+Because MPI programs require:
+
+mpjrun.bat
+
+instead of normal Java execution.
+
+Q2. What does -np 6 mean?
+
+Creates 6 parallel MPI processes.
+
+Q3. What is rank?
+
+Unique process number assigned by MPI.
+
+Q4. Why use MPJ_HOME?
+
+To locate MPJ installation files and libraries.
+
+Q5. Why only rank 0 prints output?
+
+To avoid duplicate outputs from all processes.
+
+Q6. Why use MPI.Init()?
+
+Starts MPI execution environment.
+
+Q7. Why use MPI.Finalize()?
+
+Ends MPI environment and frees resources.
+
+Q8. Difference between local_sum and global_sum?
+Variable	Meaning
+local_sum	Sum by one process
+global_sum	Combined sums from all processes
+Q9. What is Allgather?
+
+Collective communication operation that:
+
+collects data from all processes
+distributes to all processes
+Q10. Why parallel programming?
+
+To solve large computations faster.
+
+VERY IMPORTANT COMMANDS
+Compile
+javac -cp ".;C:\mpj\lib\mpj.jar" DistributedSum.java
+Run
+mpjrun.bat -np 6 DistributedSum
+MOST IMPORTANT VIVA POINT
+
+Your program follows:
+
+SPMD MODEL
+
+Meaning:
+
+Same program
+Different data
+Multiple processes
+
+All processes execute:
+
+DistributedSum.java
+
+But each handles different array elements.
+
+now how to run??
+
+How To Run Your MPI Program in Eclipse (Step-by-Step)
+
+Your setup is already mostly correct.
+Now follow these EXACT steps carefully.
+
+STEP 1 — Save Your Java File
+
+File name must be:
+
+DistributedSum.java
+
+Class name and file name MUST match.
+
+Inside:
+
+public class DistributedSum
+STEP 2 — Add Required JAR Files
+
+You already added:
+
+mpj.jar
+log4j.jar
+
+So this step is done.
+
+If not added:
+
+Add JARs
+
+Right Click Project →
+
+Build Path → Configure Build Path
+
+Then:
+
+Libraries → Add External JARs
+
+Add:
+
+mpj.jar
+log4j-1.2.11.jar
+
+from:
+
+mpj-v0_44/lib
+STEP 3 — CLEAN PROJECT (IMPORTANT)
+
+In Eclipse:
+
+Project → Clean
+
+Why?
+Because Java creates fresh .class files.
+
+STEP 4 — BUILD PROJECT
+
+Click:
+
+Project → Build Automatically
+
+(Should be checked)
+
+STEP 5 — VERIFY .class FILE EXISTS
+
+Go to:
+
+workspace/Assignment3/src
+
+You should see:
+
+DistributedSum.class
+
+VERY IMPORTANT.
+
+Without .class file:
+MPI cannot run.
+
+STEP 6 — OPEN EXTERNAL TOOLS CONFIGURATION
+
+Go to:
+
+Run → External Tools → External Tools Configurations
+STEP 7 — CONFIGURE MAIN TAB
+LOCATION
+
+Select:
+
+C:\Users\Yash\Downloads\mpj-v0_44\bin\mpjrun.bat
+WORKING DIRECTORY
+
+Set:
+
+${workspace_loc:/Assignment3/src}
+
+IMPORTANT:
+
+Assignment3 must be your actual project name
+If project name different → change it
+
+Example:
+If project name is MPI:
+
+${workspace_loc:/MPI/src}
+ARGUMENTS
+
+Write:
+
+-np 4 DistributedSum
+Meaning
+Part	Meaning
+-np 4	Run 4 processes
+DistributedSum	Class name
+STEP 8 — ENVIRONMENT TAB
+
+Add:
+
+Variable	Value
+MPJ_HOME	C:\Users\Yash\Downloads\mpj-v0_44
+
+You already did this correctly.
+
+Keep selected:
+
+Append environment to native environment
+STEP 9 — CLICK APPLY
+
+Then click:
+
+Run
+WHAT HAPPENS AFTER CLICKING RUN
+
+MPI starts multiple processes.
+
+You will see Console output like:
+
+Number of Processes: 4
+
+Intermediate Sums:
+Process 0: 3
+Process 1: 7
+Process 2: 18
+Process 3: 27
+
+Total Sum: 55
+IF PROGRAM DOES NOT RUN
+
+Here are most common errors.
+
+ERROR 1
+Class not found
+Fix
+
+Check:
+
+Working Directory
+
+Must contain:
+
+DistributedSum.class
+ERROR 2
+package mpi does not exist
+Fix
+
+Add:
+
+mpj.jar
+
+in Build Path.
+
+ERROR 3
+mpjrun.bat not found
+Fix
+
+Wrong path in:
+
+Location
+
+Select correct:
+
+mpj-v0_44/bin/mpjrun.bat
+ERROR 4
+Could not find or load main class
+Fix
+
+Wrong class name.
+
+Use:
+
+DistributedSum
+
+NOT:
+
+DistributedSum.java
+ALTERNATIVE METHOD (EASIER)
+
+You can also run using CMD directly.
+
+STEP 1
+
+Open CMD.
+
+STEP 2
+
+Go to src folder:
+
+Example:
+
+cd C:\Users\Yash\eclipse-workspace\Assignment3\src
+STEP 3 — COMPILE
+javac -cp ".;C:\Users\Yash\Downloads\mpj-v0_44\lib\mpj.jar" DistributedSum.java
+STEP 4 — RUN
+C:\Users\Yash\Downloads\mpj-v0_44\bin\mpjrun.bat -np 4 DistributedSum
+VERY IMPORTANT
+DO NOT WRITE:
+DistributedSum.java
+
+while running.
+
+Correct:
+
+DistributedSum
+
+Because JVM runs compiled class.
+
+HOW MANY PROCESSES SHOULD YOU USE?
+
+Your laptop probably has:
+
+4 cores
+or 6 cores
+
+Recommended:
+
+-np 4
+
+OR
+
+-np 6
+
+Do not use very high number.
+
+HOW TO VERIFY MPI IS WORKING
+
+If output shows:
+
+Process 0
+Process 1
+Process 2
+
+Then MPI is successfully running multiple processes.
+
+QUICK SUMMARY
+Compile
+javac -cp ".;C:\mpj\lib\mpj.jar" DistributedSum.java
+Run
+mpjrun.bat -np 4 DistributedSum
+FINAL IMPORTANT CHECKLIST
+
+✅ DistributedSum.java exists
+✅ DistributedSum.class generated
+✅ mpj.jar added
+✅ mpjrun.bat path correct
+✅ Working directory correct
+✅ Arguments:
+
+-np 4 DistributedSum
+
+✅ MPJ_HOME set correctly
+✅ Clicked APPLY before RUN
+Most Important MPI Viva Questions & Answers (Examiner Questions)
+
+These are the MOST COMMON and IMPORTANT questions examiner can ask in your MPI assignment oral/practical.
+
+BASIC DEFINITIONS
+1. What is MPI?
+
+MPI stands for:
+
+Message Passing Interface
+
+It is a parallel programming standard used for communication between multiple processes.
+
+2. What is Parallel Computing?
+
+Parallel computing means:
+
+Multiple processors execute tasks simultaneously
+
+to increase speed and efficiency.
+
+3. What is Distributed System?
+
+A distributed system is:
+
+A group of computers/processors working together
+
+as a single system.
+
+4. What is MPJ Express?
+
+MPJ Express is:
+
+Java implementation of MPI
+
+used for parallel programming in Java.
+
+5. What is Message Passing?
+
+Message passing means:
+
+Processes communicate by sending and receiving messages
+PROCESS-RELATED QUESTIONS
+6. What is a Process?
+
+A process is:
+
+A running instance of a program
+7. What is Rank in MPI?
+
+Rank is:
+
+Unique ID assigned to each process
+
+Example:
+
+0,1,2,3...
+8. Why rank starts from 0?
+
+MPI follows:
+
+zero-based indexing
+
+like arrays in C/Java.
+
+9. What is Size in MPI?
+
+Size means:
+
+Total number of processes
+
+in communicator.
+
+10. What is Communicator?
+
+Communicator is:
+
+Group of processes that can communicate
+11. What is MPI_COMM_WORLD?
+
+Default communicator containing:
+
+all MPI processes
+FUNCTION QUESTIONS
+12. What does MPI.Init() do?
+MPI.Init(args);
+
+Initializes MPI execution environment.
+
+Must be called FIRST.
+
+13. What happens if MPI.Init() not called?
+
+MPI functions will fail.
+
+Program may crash.
+
+14. What does MPI.Finalize() do?
+MPI.Finalize();
+
+Ends MPI environment and frees resources.
+
+15. Difference between MPI_Finalize and MPI_Abort?
+MPI_Finalize	MPI_Abort
+Normal termination	Forceful termination
+Cleans resources	Immediate stop
+Successful end	Error handling
+16. What does Rank() function do?
+MPI.COMM_WORLD.Rank()
+
+Returns process ID.
+
+17. What does Size() function do?
+MPI.COMM_WORLD.Size()
+
+Returns total number of processes.
+
+COMMUNICATION QUESTIONS
+18. What is Collective Communication?
+
+Communication involving:
+
+all processes together
+19. What is Allgather?
+
+Collects data from:
+
+all processes
+
+and distributes to all processes.
+
+20. Difference between Gather and Allgather?
+Gather	Allgather
+Sends data to root only	Sends data to all
+One process gets result	All processes get result
+21. What is Scatter?
+
+Scatter divides data and sends different parts to different processes.
+
+22. What is Broadcast?
+
+Broadcast sends:
+
+same data
+
+from one process to all processes.
+
+23. What is Reduce?
+
+Reduce combines values using operations like:
+
+sum
+max
+min
+24. Difference between Reduce and Allreduce?
+Reduce	Allreduce
+Result to one process	Result to all processes
+PROGRAM-RELATED QUESTIONS
+25. Explain your program flow.
+Initialize MPI
+Get rank and size
+Divide array
+Each process computes local sum
+Allgather combines sums
+Rank 0 prints final result
+Finalize MPI
+26. Why array divided?
+
+To distribute workload among multiple processes.
+
+27. What is local_sum?
+
+Sum calculated by one process.
+
+28. What is global_sums?
+
+Array storing sums from all processes.
+
+29. Why only rank 0 prints?
+
+To avoid duplicate outputs.
+
+30. What is load balancing?
+
+Equal distribution of work among processes.
+
+31. Why use remainder in program?
+
+When array size is not divisible equally.
+
+32. What is offset?
+
+Starting index assigned to each process.
+
+ARCHITECTURE QUESTIONS
+33. What is SPMD?
+Single Program Multiple Data
+
+Same program runs on multiple processors with different data.
+
+Your program follows SPMD model.
+
+34. What is Multi-core Processing?
+
+Using multiple CPU cores simultaneously.
+
+35. Difference between Sequential and Parallel Processing?
+Sequential	Parallel
+One task at time	Multiple tasks together
+Slower	Faster
+36. Difference between MPI and OpenMP?
+MPI	OpenMP
+Distributed memory	Shared memory
+Multiple processes	Multiple threads
+Message passing	Compiler directives
+37. Difference between Process and Thread?
+Process	Thread
+Independent execution	Lightweight
+Separate memory	Shared memory
+ERROR/HANDLING QUESTIONS
+38. What is Deadlock?
+
+Situation where processes wait forever for each other.
+
+39. What is Starvation?
+
+Process never gets CPU/resources.
+
+40. What is Synchronization?
+
+Coordination between processes.
+
+41. What is Race Condition?
+
+Multiple processes access shared data simultaneously causing errors.
+
+JAVA + MPI QUESTIONS
+42. Why use mpj.jar?
+
+Provides MPI library functions.
+
+43. Why use log4j.jar?
+
+For logging/debugging support.
+
+44. Why use mpjrun.bat?
+
+To create multiple MPI processes.
+
+45. Why normal Java Run not sufficient?
+
+Normal Java creates:
+
+only one JVM
+
+MPI needs multiple JVMs.
+
+46. Why use External Tools Configuration?
+
+To execute:
+
+mpjrun.bat
+
+inside Eclipse.
+
+47. What is JVM?
+
+Java Virtual Machine executes Java bytecode.
+
+48. What is bytecode?
+
+Compiled .class file generated from Java source.
+
+COMMAND QUESTIONS
+49. Explain compile command.
+javac -cp ".;C:\mpj\lib\mpj.jar" DistributedSum.java
+Part	Meaning
+javac	Java compiler
+-cp	Classpath
+mpj.jar	MPI library
+DistributedSum.java	Source file
+50. Explain run command.
+mpjrun.bat -np 4 DistributedSum
+Part	Meaning
+mpjrun.bat	MPI runner
+-np 4	4 processes
+DistributedSum	Class name
+ADVANTAGES/DISADVANTAGES
+51. Advantages of MPI
+Faster execution
+Parallelism
+Scalability
+Efficient resource use
+52. Disadvantages of MPI
+Complex programming
+Debugging difficult
+Communication overhead
+APPLICATION QUESTIONS
+53. Where MPI is used?
+
+Used in:
+
+Weather forecasting
+AI
+Scientific simulations
+Big data
+Supercomputers
+Space research
+54. Why MPI important in modern computing?
+
+Large problems can be solved faster using parallel processors.
+
+TRICK QUESTIONS EXAMINER MAY ASK
+55. If number of processes > array elements?
+
+Some processes may receive:
+
+0 elements
+56. Can all processes print output?
+
+Yes, but output becomes repeated and messy.
+
+57. Can MPI work on single computer?
+
+Yes.
+
+Using:
+
+multi-core processors
+58. Is MPI only for clusters?
+
+No.
+
+Works on:
+
+desktops
+laptops
+clusters
+supercomputers
+59. What is scalability?
+
+Ability to efficiently increase processors.
+
+60. Why parallel computing needed?
+
+To solve:
+
+large computations
+high-performance tasks
+time-consuming problems faster
+MOST IMPORTANT DEFINITIONS (ONE-LINE)
+Term	Definition
+MPI	Message Passing Interface
+Rank	Process ID
+Size	Total processes
+Communicator	Group of communicating processes
+Parallelism	Simultaneous execution
+Process	Running program
+Thread	Lightweight execution unit
+Deadlock	Infinite waiting
+Synchronization	Process coordination
+Scatter	Divide data
+Gather	Collect data
+Broadcast	Send same data to all
+Reduce	Combine results
+Allgather	Collect and share results
+SPMD	Same program different data

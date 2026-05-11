@@ -1,0 +1,1431 @@
+If both algorihtms come then i have made Election.java,if only bully then bullyalgo.java,if only ring then ringalgo.java .Now explain is above assignment along with their code ,explain functions used .working of code,explain each line of code why this line ,what it does .Provide what commands used to run each assignment .                                                                                                                        import java.util.*;
+
+public class  BullyAlgorithm{
+
+    static int n;
+    static int[] process;
+    static boolean[] active;
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print(
+                "Enter number of processes: ");
+
+        n = sc.nextInt();
+
+        process = new int[n];
+
+        active = new boolean[n];
+
+        // Assign Process IDs
+        for(int i=0;i<n;i++) {
+
+            process[i] = i + 1;
+
+            active[i] = true;
+        }
+
+        System.out.println(
+                "\nProcesses are:");
+
+        for(int i=0;i<n;i++) {
+
+            System.out.print(
+                    process[i] + " ");
+        }
+
+        // Fail process
+        System.out.print(
+                "\n\nEnter process to fail: ");
+
+        int fail = sc.nextInt();
+
+        active[fail - 1] = false;
+
+        System.out.println(
+                "Process " + fail +
+                        " failed.");
+
+        
+              
+
+    // Bully Algorithm
+
+
+        System.out.print(
+                "\nEnter process initiating election: ");
+
+        int initiator =
+                sc.nextInt() - 1;
+
+        if(!active[initiator]) {
+
+            System.out.println(
+                    "Initiator process is failed.");
+
+            return;
+        }
+
+        System.out.println(
+                "\nElection messages:");
+
+        for(int i=initiator+1;i<n;i++) {
+
+            if(active[i]) {
+
+                System.out.println(
+                        "Process " +
+                                process[initiator] +
+                                " -> Process " +
+                                process[i]);
+            }
+        }
+
+        int leader = -1;
+
+        for(int i=n-1;i>=0;i--) {
+
+            if(active[i]) {
+
+                leader = process[i];
+
+                break;
+            }
+        }
+
+        System.out.println(
+                "\nLeader elected (Bully): Process "
+                        + leader);
+        sc.close();
+    }
+
+    }                                                                                                                                  import java.util.*;
+
+public class Election {
+
+    static int n;
+    static int[] process;
+    static boolean[] active;
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print(
+                "Enter number of processes: ");
+
+        n = sc.nextInt();
+
+        process = new int[n];
+
+        active = new boolean[n];
+
+        // Assign Process IDs
+        for(int i=0;i<n;i++) {
+
+            process[i] = i + 1;
+
+            active[i] = true;
+        }
+
+        System.out.println(
+                "\nProcesses are:");
+
+        for(int i=0;i<n;i++) {
+
+            System.out.print(
+                    process[i] + " ");
+        }
+
+        // Fail process
+        System.out.print(
+                "\n\nEnter process to fail: ");
+
+        int fail = sc.nextInt();
+
+        active[fail - 1] = false;
+
+        System.out.println(
+                "Process " + fail +
+                        " failed.");
+
+        // Menu
+        System.out.println(
+                "\n1. Bully Algorithm");
+
+        System.out.println(
+                "2. Ring Algorithm");
+
+        System.out.print(
+                "Enter choice: ");
+
+        int choice = sc.nextInt();
+
+        switch(choice) {
+
+            case 1:
+
+                bully(sc);
+
+                break;
+
+            case 2:
+
+                ring(sc);
+
+                break;
+
+            default:
+
+                System.out.println(
+                        "Invalid choice");
+        }
+
+        sc.close();
+    }
+
+    // Bully Algorithm
+    static void bully(Scanner sc) {
+
+        System.out.print(
+                "\nEnter process initiating election: ");
+
+        int initiator =
+                sc.nextInt() - 1;
+
+        if(!active[initiator]) {
+
+            System.out.println(
+                    "Initiator process is failed.");
+
+            return;
+        }
+
+        System.out.println(
+                "\nElection messages:");
+
+        for(int i=initiator+1;i<n;i++) {
+
+            if(active[i]) {
+
+                System.out.println(
+                        "Process " +
+                                process[initiator] +
+                                " -> Process " +
+                                process[i]);
+            }
+        }
+
+        int leader = -1;
+
+        for(int i=n-1;i>=0;i--) {
+
+            if(active[i]) {
+
+                leader = process[i];
+
+                break;
+            }
+        }
+
+        System.out.println(
+                "\nLeader elected (Bully): Process "
+                        + leader);
+    }
+
+    // Ring Algorithm
+    static void ring(Scanner sc) {
+
+        System.out.print(
+                "\nEnter process initiating election: ");
+
+        int initiator =
+                sc.nextInt() - 1;
+
+        if(!active[initiator]) {
+
+            System.out.println(
+                    "Initiator process is failed.");
+
+            return;
+        }
+
+        List<Integer> ring =
+                new ArrayList<>();
+
+        int i = initiator;
+
+        System.out.println(
+                "\nElection Ring:");
+
+        do {
+
+            if(active[i]) {
+
+                System.out.print(
+                        process[i] + " -> ");
+
+                ring.add(process[i]);
+            }
+
+            i = (i + 1) % n;
+
+        } while(i != initiator);
+
+        int leader =
+                Collections.max(ring);
+
+        System.out.println(
+                "\n\nLeader elected (Ring): Process "
+                        + leader);
+    }
+}                                                                                                                                     import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Scanner;
+
+public class RingAlgorithm {
+
+    static int n;
+    static int[] process;
+    static boolean[] active;
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print(
+                "Enter number of processes: ");
+
+        n = sc.nextInt();
+
+        process = new int[n];
+
+        active = new boolean[n];
+
+        // Assign Process IDs
+        for(int i=0;i<n;i++) {
+
+            process[i] = i + 1;
+
+            active[i] = true;
+        }
+
+        System.out.println(
+                "\nProcesses are:");
+
+        for(int i=0;i<n;i++) {
+
+            System.out.print(
+                    process[i] + " ");
+        }
+
+        // Fail process
+        System.out.print(
+                "\n\nEnter process to fail: ");
+
+        int fail = sc.nextInt();
+
+        active[fail - 1] = false;
+
+        System.out.println(
+                "Process " + fail +
+                        " failed.");
+
+       
+        System.out.print(
+                "\nEnter process initiating election: ");
+
+        int initiator =
+                sc.nextInt() - 1;
+
+        if(!active[initiator]) {
+
+            System.out.println(
+                    "Initiator process is failed.");
+
+            return;
+        }
+
+        List<Integer> ring =
+                new ArrayList<>();
+
+        int i = initiator;
+
+        System.out.println(
+                "\nElection Ring:");
+
+        do {
+
+            if(active[i]) {
+
+                System.out.print(
+                        process[i] + " -> ");
+
+                ring.add(process[i]);
+            }
+
+            i = (i + 1) % n;
+
+        } while(i != initiator);
+
+        int leader =
+                Collections.max(ring);
+
+        System.out.println(
+                "\n\nLeader elected (Ring): Process "
+                        + leader);
+        sc.close();
+    }
+}                                                                                                                                          ASSIGNMENT NO. 7
+
+Title: Election Algorithms
+Aim: To Implement Bully and Ring algorithm for leader election.
+Objective:
+1. To enable distributed systems to select a leader in a decentralized manner, without
+requiring a centralized control mechanism.
+2. To ensure that the leader selection process is reliable and efficient, even in the presence
+of failures, network delays, and other forms of uncertainty.
+3. To provide a fair and deterministic method for selecting the leader, such that all nodes in
+the system have an equal chance of being chosen.
+Tools / Environment:
+Java Programming Environment, JDK 1.8, Eclipse Neon(EE).
+Related Theory: Election Algorithm:
+1. Many distributed algorithms require a process to act as a coordinator.
+2. The coordinator can be any process that organizes actions of other processes.
+3. A coordinator may fail.
+4. How is a new coordinator chosen or elected?
+
+Assumptions:
+Each process has a unique number to distinguish them. Processes know each other's process
+number.\
+There are two types of Distributed Algorithms:
+1. Bully Algorithm
+2. Ring Algorithm
+
+Bully Algorithm:
+A. When a process, P, notices that the coordinator is no longer responding to requests, it
+initiates an election.
+1. P sends an ELECTION message to all processes with higher numbers.
+2. If no one responds, P wins the election and becomes a coordinator.
+3. If one of the higher-ups answers, it takes over. P‟s job is done.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 33
+
+B. When a process gets an ELECTION message from one of its lower-
+numbered colleagues:
+
+1. Receiver sends an OK message back to the sender to indicate that he is alive and will take
+over.
+2. Eventually, all processes give up apart of one, and that one is the new coordinator.
+
+3. The new coordinator announces its victory by sending all processes a CO-
+ORDINATOR message telling them that it is the new coordinator.
+
+C. If a process that was previously down comes back:
+1. It holds an election.
+2. If it happens to be the highest process currently running, it will win the election and take
+over the coordinators job.
+“Biggest guy" always wins and hence the name bully algorithm.
+Ring Algorithm
+Initiation:
+1. When a process notices that coordinator is not functioning:
+2. Another process (initiator) initiates the election by sending "ELECTION" message (containing
+its own process number)
+Leader Election:
+3. Initiator sends the message to it's successor (if successor is down, sender skips over it and goes
+to the next member along the ring, or the one after that, until a running process is located).
+4. At each step, sender adds its own process number to the list in the message.
+5. When the message gets back to the process that started it all: Message comes back to
+initiator. In the queue the process with maximum ID Number wins.
+Initiator announces the winner by sending another message around the ring.
+Designing the solution: A. For Ring Algorithm
+Initiation:
+1. Consider the Process 4 understands that Process 7 is not responding.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 34
+2.Process 4 initiates the Election by sending "ELECTION" message to it's successor (or next
+alive process) with it's ID.
+
+Leader Election:
+3.Messages comes back to initiator. Here the initiator is 4.
+4. Initiator announces the winner by sending another message around the ring. Here the process
+with highest process ID is 6. The initiator will announce that Process 6 is Coordinator.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 35
+Implementing the solution:
+For Ring Algorithm:
+1. Creating Class for Process which includes
+i) State: Active / Inactive
+ii) Index: Stores index of process.
+iii) ID: Process ID
+2. Import Scanner Class for getting input from Console
+3. Getting input from User for number of Processes and store them into object of classes.
+4. Sort these objects on the basis of process id.
+5. Make the last process id as "inactive".
+6. Ask for menu 1.Election 2.Exit
+7. Ask for initializing election process.
+8.These inputs will be used by Ring Algorithm.
+Conclusion:
+Election algorithms are designed to choose a coordinator. We have two election algorithms for
+two different configurations of distributed system. The Bully algorithm applies to system where
+every process can send a message to every other process in the system and The Ring algorithm
+applies to systems organized as a ring (logically or physically). In this algorithm we assume that
+the link between the process are unidirectional and every process can message to the process on
+its right only.
+
+Outcome:
+1. Students learned the fundamentals of process coordinator election algorithms in DS
+2. Students developed Bully and Ring algorithm for leader election
+
+FAQ:
+1. Who is process coordinator? What are its responsibilities?
+2. Need of Election Algorithm?
+3. What is centralized and decentralized algorithm?
+4. Explain Election working of algorithm for Ring & Bully?
+5. What is „Token‟?
+6. Why algorithm is known as “Bully”?
+Assignment No. 7 – Election Algorithms
+Aim
+
+To implement:
+
+Bully Algorithm
+Ring Algorithm
+
+for leader/coordinator election in Distributed Systems.
+
+What is Election Algorithm?
+
+In Distributed Systems, many processes/computers work together.
+
+One process acts as a Coordinator (Leader).
+
+Coordinator responsibilities:
+
+Controls activities
+Synchronizes processes
+Manages resources
+Coordinates communication
+
+If coordinator fails → system must elect a new coordinator.
+
+This is done using:
+
+Bully Algorithm
+Ring Algorithm
+Difference Between Bully and Ring
+Bully Algorithm	Ring Algorithm
+Highest ID process becomes leader	Highest ID in ring becomes leader
+Any process can communicate with higher processes	Processes communicate in ring order
+Faster	More message passing
+Uses ELECTION and OK messages	Uses token/election message around ring
+Highest process “bullies” others	Election moves circularly
+YOUR PROJECT STRUCTURE
+
+From your Eclipse screenshot:
+
+Election
+ └── src
+      ├── BullyAlgorithm.java
+      ├── Election.java
+      └── RingAlgorithm.java
+Meaning
+File	Use
+BullyAlgorithm.java	Only Bully Algorithm
+RingAlgorithm.java	Only Ring Algorithm
+Election.java	Menu-driven program containing both
+
+This is perfectly correct.
+
+IMPORTANT CONCEPTS USED
+Concept	Use
+Array	Store processes
+Boolean array	Store active/failed state
+Loop	Traverse processes
+Scanner	User input
+Methods	Separate bully() and ring()
+Collections.max()	Find highest process ID
+ArrayList	Store active processes in ring
+BULLY ALGORITHM – SIMPLE UNDERSTANDING
+
+Suppose processes are:
+
+P1 P2 P3 P4 P5
+
+Highest process = P5 → Coordinator
+
+If P5 crashes:
+
+Lower process starts election
+Sends message to higher processes
+Highest alive process becomes leader
+
+Hence highest process “bullies” others.
+
+WORKING OF YOUR BULLY CODE
+
+Example:
+
+Processes = 5
+Failed Process = 5
+Initiator = 2
+
+Flow:
+
+P2 sends election to:
+P3
+P4
+P5 (failed)
+
+Highest active = P4
+P4 becomes leader
+COMPLETE LINE BY LINE EXPLANATION – BULLY
+import java.util.*;
+
+Imports utility package.
+Needed for:
+
+Scanner
+Arrays
+Collections
+public class BullyAlgorithm{
+
+Creates class named BullyAlgorithm.
+
+Java execution starts from this class.
+
+static int n;
+
+Stores number of processes.
+
+Example:
+
+n = 5
+static int[] process;
+
+Array storing process IDs.
+
+Example:
+
+[1,2,3,4,5]
+static boolean[] active;
+
+Stores process state.
+
+true  = active
+false = failed
+
+Example:
+
+[true,true,false,true,true]
+
+means Process 3 failed.
+
+public static void main(String[] args)
+
+Main method.
+Program execution starts here.
+
+Scanner sc = new Scanner(System.in);
+
+Creates Scanner object for user input.
+
+System.out.print("Enter number of processes: ");
+n = sc.nextInt();
+
+Takes number of processes from user.
+
+process = new int[n];
+active = new boolean[n];
+
+Creates arrays dynamically.
+
+Assigning Process IDs
+for(int i=0;i<n;i++) {
+    process[i] = i + 1;
+    active[i] = true;
+}
+What happens?
+
+If n=5:
+
+i	process[i]
+0	1
+1	2
+2	3
+3	4
+4	5
+
+All marked active.
+
+Display Processes
+for(int i=0;i<n;i++) {
+    System.out.print(process[i] + " ");
+}
+
+Prints:
+
+1 2 3 4 5
+Fail Process
+int fail = sc.nextInt();
+active[fail - 1] = false;
+
+If user enters:
+
+5
+
+Then:
+
+active[4] = false;
+
+Meaning process 5 failed.
+
+Election Initiator
+int initiator = sc.nextInt() - 1;
+
+If user enters process 2:
+
+initiator = 1
+
+Because array index starts from 0.
+
+Check if Initiator Failed
+if(!active[initiator])
+
+If initiator is inactive:
+
+Initiator process is failed
+
+Program stops.
+
+Election Messages
+for(int i=initiator+1;i<n;i++)
+
+Checks all higher-numbered processes.
+
+if(active[i])
+
+Only active processes participate.
+
+System.out.println(
+"Process " +
+process[initiator] +
+" -> Process " +
+process[i]);
+
+Displays election message.
+
+Example:
+
+Process 2 -> Process 3
+Process 2 -> Process 4
+Selecting Leader
+int leader = -1;
+
+Initial invalid leader.
+
+for(int i=n-1;i>=0;i--)
+
+Checks from highest process to lowest.
+
+if(active[i])
+
+Finds highest active process.
+
+leader = process[i];
+break;
+
+Assigns leader and stops loop.
+
+Final Output
+System.out.println(
+"\nLeader elected (Bully): Process "
++ leader);
+
+Example:
+
+Leader elected (Bully): Process 4
+SAMPLE OUTPUT – BULLY
+Enter number of processes: 5
+
+Processes are:
+1 2 3 4 5
+
+Enter process to fail: 5
+Process 5 failed.
+
+Enter process initiating election: 2
+
+Election messages:
+Process 2 -> Process 3
+Process 2 -> Process 4
+
+Leader elected (Bully): Process 4
+RING ALGORITHM – SIMPLE UNDERSTANDING
+
+Processes connected in circular ring:
+
+P1 → P2 → P3 → P4 → P5 → P1
+
+Election message travels around ring.
+
+Each process adds its ID.
+
+Highest ID wins.
+
+WORKING OF YOUR RING CODE
+
+Example:
+
+Processes = 5
+Failed = 5
+Initiator = 2
+
+Flow:
+
+2 → 3 → 4 → back to 2
+
+Highest active process:
+
+4
+
+So P4 becomes leader.
+
+LINE BY LINE EXPLANATION – RING
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Scanner;
+
+Imports:
+
+ArrayList
+Collections
+Scanner
+List<Integer> ring = new ArrayList<>();
+
+Stores active processes participating in election.
+
+Example:
+
+[2,3,4]
+int i = initiator;
+
+Starts traversal from initiator.
+
+do {
+
+Loop executes at least once.
+
+Needed for circular traversal.
+
+if(active[i])
+
+Checks if process alive.
+
+System.out.print(process[i] + " -> ");
+
+Displays ring traversal.
+
+ring.add(process[i]);
+
+Adds active process to ring list.
+
+i = (i + 1) % n;
+
+MOST IMPORTANT LINE.
+
+Moves to next process circularly.
+
+Example:
+
+If i=4 and n=5
+
+(4+1)%5 = 0
+
+Returns to first process.
+
+Creates circular ring.
+
+} while(i != initiator);
+
+Stops when traversal returns to initiator.
+
+Selecting Leader
+int leader = Collections.max(ring);
+
+Finds highest process ID.
+
+Example:
+
+max(2,3,4) = 4
+Final Output
+Leader elected (Ring): Process 4
+SAMPLE OUTPUT – RING
+Enter number of processes: 5
+
+Processes are:
+1 2 3 4 5
+
+Enter process to fail: 5
+Process 5 failed.
+
+Enter process initiating election: 2
+
+Election Ring:
+2 -> 3 -> 4 ->
+
+Leader elected (Ring): Process 4
+ELECTION.JAVA (BOTH ALGORITHMS)
+
+This file contains:
+
+Menu
+Bully method
+Ring method
+Important Functions Used
+Function	Purpose
+nextInt()	Input integer
+print()	Print text
+println()	Print with newline
+add()	Add to ArrayList
+max()	Find maximum
+close()	Close Scanner
+WHY % USED IN RING?
+(i + 1) % n
+
+Creates circular movement.
+
+Example:
+
+0 1 2 3 4
+
+After 4:
+
+(4+1)%5 = 0
+
+Returns to start.
+
+WHY ALGORITHM IS CALLED “BULLY”?
+
+Because highest ID process always wins and dominates lower processes.
+
+Hence:
+
+“Biggest process bullies smaller ones”
+COMMANDS TO RUN IN ECLIPSE
+No special JAR required
+
+Only:
+
+Java JDK
+Eclipse
+
+Enough.
+
+HOW TO RUN IN ECLIPSE
+Step 1
+
+Open project.
+
+Step 2
+
+Right click file:
+
+BullyAlgorithm.java
+OR
+RingAlgorithm.java
+OR
+Election.java
+Step 3
+
+Click:
+
+Run As → Java Application
+COMMANDS USING TERMINAL / CMD
+
+Go to src folder.
+
+Compile
+Bully
+javac BullyAlgorithm.java
+Ring
+javac RingAlgorithm.java
+Election
+javac Election.java
+Run
+Bully
+java BullyAlgorithm
+Ring
+java RingAlgorithm
+Election
+java Election
+DOES THIS ASSIGNMENT REQUIRE ANY JAR FILE?
+
+No.
+
+Because:
+
+Pure Core Java program
+No networking library
+No MPI
+No RMI
+No CORBA
+
+Only standard Java classes used.
+
+MOST IMPORTANT ORAL QUESTIONS
+1. What is Election Algorithm?
+
+Used to select coordinator in distributed systems.
+
+2. Why election needed?
+
+Because coordinator may fail.
+
+3. What is coordinator?
+
+Leader process controlling other processes.
+
+4. Which process wins in Bully?
+
+Highest active process ID.
+
+5. Why called Bully?
+
+Highest process dominates others.
+
+6. What is Ring topology?
+
+Processes connected circularly.
+
+7. What happens if initiator fails?
+
+Election cannot continue from that process.
+
+8. Difference between Bully and Ring?
+Bully	Ring
+Direct communication	Circular communication
+Faster	Slower
+More messages to higher IDs	Message travels entire ring
+9. Time complexity?
+Bully
+O(n²)
+Ring
+O(n)
+10. What is active[] array?
+
+Stores process state:
+
+true = alive
+false = failed
+11. Why ArrayList used in Ring?
+
+To store participating process IDs.
+
+12. Why Collections.max() used?
+
+To find highest process ID.
+
+13. What is initiator?
+
+Process starting election.
+
+14. What if highest process recovers?
+
+In Bully:
+
+It starts election
+Becomes coordinator again
+OOPS CONCEPTS USED
+Concept	Where Used
+Class	BullyAlgorithm, RingAlgorithm
+Object	Scanner, ArrayList
+Method	bully(), ring()
+Encapsulation	Data inside class
+Abstraction	User only sees output
+Polymorphism	Not much used
+Inheritance	Not used
+CONCLUSION
+Bully Algorithm elects highest active process directly.
+Ring Algorithm circulates election message in ring structure.
+Both help distributed systems recover from coordinator failure.
+what more questions,definitions examiner can ask??
+
+Most Asked Oral Questions for Election Algorithms Viva
+
+These are the questions examiners commonly ask in BE IT Distributed Systems practical exams.
+
+BASIC DEFINITIONS
+1. What is Distributed System?
+
+A system where multiple computers/processes work together and communicate through a network.
+
+Example:
+
+Banking system
+Google servers
+Cloud computing
+2. What is a Process?
+
+A program in execution.
+
+Example:
+
+P1, P2, P3
+3. What is Coordinator (Leader)?
+
+A special process that controls and coordinates other processes.
+
+Responsibilities:
+
+Synchronization
+Resource allocation
+Managing communication
+4. Why do we need Election Algorithm?
+
+If coordinator fails, system needs a new coordinator.
+
+Election algorithm selects new leader automatically.
+
+5. What is Process ID?
+
+Unique number assigned to each process.
+
+Example:
+
+P1, P2, P3
+
+No two processes have same ID.
+
+BULLY ALGORITHM QUESTIONS
+6. Explain Bully Algorithm in simple words.
+
+When coordinator fails:
+
+A process starts election
+Sends messages to higher ID processes
+Highest active process becomes coordinator
+7. Why is it called Bully Algorithm?
+
+Because highest ID process always wins and dominates lower processes.
+
+“Big process bullies smaller processes.”
+
+8. What messages are used in Bully Algorithm?
+
+Three messages:
+
+ELECTION
+OK
+COORDINATOR
+9. What is ELECTION message?
+
+Sent by process to higher-numbered processes to start election.
+
+10. What is OK message?
+
+Reply sent by higher process indicating:
+
+"I am alive and I will handle election."
+11. What is COORDINATOR message?
+
+Sent by winner process to all processes announcing itself as leader.
+
+12. Which process becomes leader in Bully?
+
+Highest active process ID.
+
+13. What happens if highest process crashes?
+
+Next highest active process becomes coordinator.
+
+14. What happens if failed highest process comes back?
+
+It starts election again.
+
+Since it has highest ID → it becomes coordinator again.
+
+15. Advantage of Bully Algorithm?
+Fast election
+Easy to understand
+Highest capable process becomes leader
+16. Disadvantage of Bully Algorithm?
+Large number of messages
+High network traffic
+Expensive for large systems
+17. Time Complexity of Bully Algorithm?
+O(n²)
+
+Because many processes communicate with each other.
+
+18. What assumption is made in Bully Algorithm?
+
+Every process knows:
+
+IDs of all other processes
+Which processes are higher
+19. What happens if initiator process is failed?
+
+Election cannot start from that process.
+
+Program prints:
+
+Initiator process is failed.
+20. Why do we traverse from highest to lowest while selecting leader?
+
+To find highest active process quickly.
+
+Code:
+
+for(int i=n-1;i>=0;i--)
+RING ALGORITHM QUESTIONS
+21. Explain Ring Algorithm.
+
+Processes are connected in circular ring.
+
+Election message moves around ring.
+
+Highest ID process becomes coordinator.
+
+22. Why is it called Ring Algorithm?
+
+Because processes are logically connected in circular structure.
+
+Example:
+
+P1 → P2 → P3 → P1
+23. What happens in Ring Algorithm?
+Process detects coordinator failure
+Starts election
+Election message travels in ring
+Highest process ID selected
+Winner announced
+24. Which process becomes leader in Ring?
+
+Highest active process ID.
+
+25. Why % operator used in Ring code?
+
+Code:
+
+(i+1)%n
+
+Used for circular movement.
+
+After last process, traversal returns to first process.
+
+26. Why ArrayList used in Ring Algorithm?
+
+To store active participating process IDs.
+
+27. Why Collections.max() used?
+
+To find highest process ID from ring list.
+
+28. What if next process is failed in Ring?
+
+Message skips failed process and moves to next active process.
+
+29. Advantage of Ring Algorithm?
+Less message complexity than bully
+Simple ring communication
+30. Disadvantage of Ring Algorithm?
+Slower
+Election message travels whole ring
+31. Time Complexity of Ring Algorithm?
+O(n)
+CODE-RELATED QUESTIONS
+32. Why boolean array used?
+
+To store process state.
+
+true  = active
+false = failed
+33. Why arrays start from 0?
+
+Java array indexing starts from 0.
+
+34. Why fail-1 used?
+
+If user enters process 5:
+
+active[5-1]
+
+Because array index starts from 0.
+
+35. Why Scanner class used?
+
+To take user input.
+
+36. What is static keyword?
+
+Static variables belong to class, not object.
+
+Accessible by all methods.
+
+37. Why main() method important?
+
+Execution starts from:
+
+public static void main()
+38. Why do we use methods like bully() and ring()?
+
+To separate logic and improve readability.
+
+39. Difference between print() and println()
+print()	println()
+Same line	Next line
+40. Why break used?
+
+Stops loop immediately after leader found.
+
+CONCEPTUAL QUESTIONS
+41. Difference between centralized and decentralized system?
+Centralized	Decentralized
+One controller	Multiple nodes
+Single point failure	More reliable
+42. What is fault tolerance?
+
+Ability of system to continue working even after failures.
+
+43. What is node failure?
+
+When process/computer stops responding.
+
+44. What is active process?
+
+Running process participating in election.
+
+45. What is inactive process?
+
+Failed or stopped process.
+
+46. What is message passing?
+
+Processes communicate using messages over network.
+
+47. What is distributed coordination?
+
+Managing multiple processes together.
+
+48. What is token?
+
+Special message passed between processes for control or synchronization.
+
+49. Is Ring Algorithm centralized?
+
+No.
+
+It is decentralized.
+
+50. Which algorithm is better?
+
+Depends on system.
+
+Bully	Ring
+Faster	Less complex
+More messages	More delay
+SITUATIONAL QUESTIONS
+51. Suppose highest process crashes during election?
+
+Election restarts and next highest active process wins.
+
+52. Suppose all processes fail?
+
+No coordinator can be elected.
+
+53. Can two coordinators exist simultaneously?
+
+Ideally no.
+
+Election algorithms avoid this situation.
+
+54. Why unique IDs required?
+
+To avoid confusion during leader selection.
+
+55. Which topology used in Ring Algorithm?
+
+Logical Ring Topology.
+
+DEADLIEST QUESTIONS EXAMINER MAY ASK
+56. Why Bully Algorithm has higher message complexity?
+
+Because initiator sends election messages to all higher processes.
+
+Each higher process may again start elections.
+
+57. Why Ring Algorithm slower?
+
+Because message must travel through entire ring.
+
+58. Which algorithm works better in large networks?
+
+Ring may reduce message overhead.
+
+Bully may create too many messages.
+
+59. Real-life example of election algorithm?
+Server leader election
+Distributed databases
+Cloud systems
+Distributed operating systems
+60. Difference between physical ring and logical ring?
+Physical Ring	Logical Ring
+Actual hardware ring	Software-based circular communication
+VERY IMPORTANT DEFINITIONS
+Term	Definition
+Election Algorithm	Method to select coordinator
+Coordinator	Leader process
+Process ID	Unique process number
+Active Process	Running process
+Failed Process	Non-working process
+Token	Special control message
+Ring Topology	Circular process structure
+Message Passing	Communication between processes
+SHORT 2-LINE ANSWERS FOR FAST VIVA
+Why election algorithm needed?
+
+To select new coordinator when current coordinator fails.
+
+Which process wins in Bully?
+
+Highest active process.
+
+Which process wins in Ring?
+
+Highest active process in ring.
+
+Why called bully?
+
+Highest process dominates others.
+
+What is coordinator?
+
+Leader process controlling other processes.
+
+What is Ring topology?
+
+Circular arrangement of processes.
+
+Time complexity of Ring?
+O(n)
+Time complexity of Bully?
+O(n²)
+Which algorithm uses more messages?
+
+Bully Algorithm.
+
+Which algorithm is faster?
+
+Bully Algorithm.

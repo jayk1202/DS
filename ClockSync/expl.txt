@@ -1,0 +1,1386 @@
+Now explain is above assignment along with their code ,explain functions used .working of code,explain each line of code why this line ,what it does .Provide what commands used to run each assignment .                                                                          import java.util.*;
+
+public class BerkelyClock {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of nodes: ");
+        int n = sc.nextInt();
+
+        int[] time = new int[n];
+
+        // Input clock times
+        System.out.println("Enter time for each node:");
+        for (int i = 0; i < n; i++) {
+            System.out.print("Node " + (i + 1) + ": ");
+            time[i] = sc.nextInt();
+        }
+
+        // Step 1: Calculate average time
+        int sum = 0;
+        for (int i = 0; i < n; i++) {
+            sum += time[i];
+        }
+
+        int avg = sum / n;
+        System.out.println("\nAverage time: " + avg);
+
+        // Step 2: Calculate adjustment for each node
+        System.out.println("\nAdjustments:");
+        for (int i = 0; i < n; i++) {
+            int diff = avg - time[i];
+            System.out.println("Node " + (i + 1) + " adjustment: " + diff);
+        }
+
+        // Step 3: Update all clocks
+        System.out.println("\nSynchronized Time:");
+        for (int i = 0; i < n; i++) {
+            time[i] = avg;
+            System.out.println("Node " + (i + 1) + ": " + time[i]);
+        }
+
+        sc.close();
+    }
+}                                                                                                                                    ASSIGNMENT NO. 5
+
+Title: Clock Synchronization
+Aim: To implement Berkeley algorithm for clock synchronization.
+Objective:
+1. To understand the basics of physical and Logical clock in DS.
+2. To develop an n-node distributed system that implements Berkeley's time
+synchronization algorithm.
+Related Theory:
+Berkeley‟s Algorithm is a clock synchronization technique used in distributed systems. The
+algorithm assumes that each machine node in the network either doesn‟t have an accurate time
+source or doesn‟t possess an UTC server.
+Algorithm:
+ An individual node is chosen as the master node from a pool nodes in the network. This node is
+the main node in the network which acts as a master and rest of the nodes act as slaves. Master
+node is chosen using a election process/leader election algorithm.
+ Master node periodically pings slaves nodes and fetches clock time at them using Cristian‟s
+algorithm.
+ Master node calculates average time difference between all the clock times received and the
+clock time given by master‟s system clock itself. This average time difference is added to the
+current time at master‟s system clock and broadcasted over the network. Scope of Improvement
+ Improvision in accuracy of cristian‟s algorithm.
+ Ignoring significant outliers in calculation of average time difference
+ In case master node fails/corrupts, a secondary leader must be ready/pre-chosen to take the
+place of the master node to reduce downtime caused due to master‟s unavailability.
+ Instead of sending the synchronized time, master broadcasts relative inverse time difference,
+which leads to decrease in latency induced by traversal time in the network while time of
+calculation at slave node.
+Scope of Improvement
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 29
+ Improvision in accuracy of cristian‟s algorithm.
+ Ignoring significant outliers in calculation of average time difference
+ In case master node fails/corrupts, a secondary leader must be ready/pre-chosen to take the
+place of the master node to reduce downtime caused due to master‟s unavailability.
+ Instead of sending the synchronized time, master broadcasts relative inverse time difference,
+which leads to decrease in latency induced by traversal time in the network while time of
+calculation at slave node.
+Conclusion:
+The Berkeley algorithm is a simple yet effective solution for clock synchronization in distributed
+systems. Its decentralized approach allows for resilience against failures, and it remains a
+relevant and widely used tool in ensuring accurate timekeeping between machines.
+Outcome:
+1. Students learn fundamental of clock synchronization in DS.
+2. Students implemented Berkeley algorithm for clock synchronization.
+
+FAQ:
+1. What is difference between logical clock and physical clock?
+2. Why is it necessary to synchronize the clocks in distributed real time system?
+3. How the principle of Berkeley algorithm is used to synchronize time in distributed
+system?
+4. What are other algorithms for clock synchronization in DS?
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 30
+
+
+Berkeley Clock Synchronization Algorithm – Complete Explanation
+What is Berkeley Algorithm?
+The  is used in Distributed Systems to synchronize clocks of multiple computers (nodes).
+
+In a distributed system:
+
+Every computer has its own clock.
+
+Due to hardware differences, clocks become different over time.
+
+Berkeley algorithm makes all clocks equal by calculating an average time.
+
+Unlike Cristian’s Algorithm:
+
+Berkeley algorithm does not require UTC server
+
+One system acts as Master
+
+Other systems act as Slave nodes
+
+Real Life Example
+Suppose:
+
+Node	Time
+Node1	10
+Node2	14
+Node3	16
+Average:
+
+10
++
+14
++
+16
+3
+=
+13
+3
+10+14+16
+​
+ =13
+So:
+
+Node1 adjusts +3
+
+Node2 adjusts -1
+
+Node3 adjusts -3
+
+Final synchronized time:
+
+All become 13
+
+Complete Code
+import java.util.*;
+
+public class BerkelyClock {
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of nodes: ");
+        int n = sc.nextInt();
+
+        int[] time = new int[n];
+
+        // Input clock times
+        System.out.println("Enter time for each node:");
+        for (int i = 0; i < n; i++) {
+            System.out.print("Node " + (i + 1) + ": ");
+            time[i] = sc.nextInt();
+        }
+
+        // Step 1: Calculate average time
+        int sum = 0;
+        for (int i = 0; i < n; i++) {
+            sum += time[i];
+        }
+
+        int avg = sum / n;
+        System.out.println("\nAverage time: " + avg);
+
+        // Step 2: Calculate adjustment for each node
+        System.out.println("\nAdjustments:");
+        for (int i = 0; i < n; i++) {
+            int diff = avg - time[i];
+            System.out.println("Node " + (i + 1) + " adjustment: " + diff);
+        }
+
+        // Step 3: Update all clocks
+        System.out.println("\nSynchronized Time:");
+        for (int i = 0; i < n; i++) {
+            time[i] = avg;
+            System.out.println("Node " + (i + 1) + ": " + time[i]);
+        }
+
+        sc.close();
+    }
+}
+Line By Line Explanation
+1. Import Package
+import java.util.*;
+Why used?
+Imports utility classes.
+
+What is used from it?
+Scanner
+
+Why needed?
+To take input from keyboard.
+
+Class Declaration
+public class BerkelyClock {
+Meaning
+Word	Meaning
+public	Accessible from anywhere
+class	Blueprint/template
+BerkelyClock	Class name
+Main Function
+public static void main(String[] args)
+Why needed?
+Execution starts from main().
+
+Breakdown
+Part	Meaning
+public	JVM can access it
+static	No object needed
+void	Returns nothing
+main	Starting function
+String[] args	Command line arguments
+Scanner Object
+Scanner sc = new Scanner(System.in);
+Purpose
+Used to take user input.
+
+Explanation
+Part	Meaning
+Scanner	Predefined class
+sc	Object name
+new	Creates object
+System.in	Keyboard input
+Input Number of Nodes
+System.out.print("Enter number of nodes: ");
+int n = sc.nextInt();
+What happens?
+User enters total nodes/computers.
+
+Example:
+
+3
+Stored in:
+
+n = 3
+Create Array
+int[] time = new int[n];
+Purpose
+Stores clock times of all nodes.
+
+Example:
+
+Node1 → 10
+Node2 → 20
+Node3 → 15
+Stored inside array.
+
+Input Times
+for (int i = 0; i < n; i++)
+Why loop?
+To input time for every node.
+
+System.out.print("Node " + (i + 1) + ": ");
+Displays:
+
+Node 1:
+Node 2:
+time[i] = sc.nextInt();
+Stores entered value into array.
+
+Calculate Sum
+int sum = 0;
+Initializes sum.
+
+for (int i = 0; i < n; i++) {
+    sum += time[i];
+}
+Working
+If:
+
+10 20 15
+Then:
+
+sum = 45
+Average Calculation
+int avg = sum / n;
+Formula:
+
+Average Time
+=
+Sum of all node times
+Number of nodes
+Average Time= 
+Number of nodes
+Sum of all node times
+​
+ 
+
+Example:
+
+45 / 3 = 15
+Display Average
+System.out.println("\nAverage time: " + avg);
+\n means new line.
+
+Output:
+
+Average time: 15
+Calculate Adjustments
+int diff = avg - time[i];
+Formula:
+
+Adjustment
+=
+Average Time
+−
+Current Node Time
+Adjustment=Average Time−Current Node Time
+
+Example
+Node	Time	Avg	Adjustment
+1	10	15	+5
+2	20	15	-5
+Update Clocks
+time[i] = avg;
+Sets every node to synchronized time.
+
+Close Scanner
+sc.close();
+Why?
+Releases memory/resources.
+
+Good programming practice.
+
+Complete Working Flow
+Step 1
+User enters node times.
+
+Step 2
+Program calculates average.
+
+Step 3
+Program calculates adjustment.
+
+Step 4
+All clocks updated to same time.
+
+Sample Input/Output
+Input
+Enter number of nodes: 3
+
+Node 1: 10
+Node 2: 20
+Node 3: 15
+Processing
+Sum:
+
+10 + 20 + 15 = 45
+Average:
+
+45 / 3 = 15
+Output
+Average time: 15
+
+Adjustments:
+Node 1 adjustment: 5
+Node 2 adjustment: -5
+Node 3 adjustment: 0
+
+Synchronized Time:
+Node 1: 15
+Node 2: 15
+Node 3: 15
+How To Run In Eclipse
+Step 1
+Open Eclipse
+
+Step 2
+Create Java Project
+
+File → New → Java Project
+
+Project name:
+
+BerkeleyClock
+Step 3
+Create Class
+
+Right click src
+
+New → Class
+
+Class name:
+
+BerkelyClock
+Tick:
+
+public static void main()
+Step 4
+Paste code
+
+Step 5
+Save
+
+Ctrl + S
+
+Step 6
+Run
+
+Click:
+
+Run ▶
+OR
+
+Right click file → Run As → Java Application
+
+How To Run Using Command Prompt
+Step 1
+Save file as:
+
+BerkelyClock.java
+Step 2
+Open terminal in folder
+
+Step 3 Compile
+javac BerkelyClock.java
+Step 4 Run
+java BerkelyClock
+Output Screen Example
+Enter number of nodes: 4
+
+Node 1: 12
+Node 2: 16
+Node 3: 18
+Node 4: 14
+Output:
+
+Average time: 15
+
+Adjustments:
+Node 1 adjustment: 3
+Node 2 adjustment: -1
+Node 3 adjustment: -3
+Node 4 adjustment: 1
+Functions Used
+Function	Purpose
+nextInt()	Takes integer input
+print()	Prints on same line
+println()	Prints with new line
+close()	Closes scanner
+Concepts Used
+Concept	Usage
+Class	BerkelyClock
+Object	Scanner object
+Array	Stores node times
+Loop	Iteration
+Input/Output	User interaction
+Arithmetic	Average calculation
+Time Complexity
+Complexity
+O
+(
+n
+)
+O(n)
+Because loops run n times.
+
+Advantages of Berkeley Algorithm
+No UTC server needed
+
+Simple implementation
+
+Synchronizes all clocks
+
+Fault tolerant
+
+Disadvantages
+Master node failure issue
+
+Network delay affects accuracy
+
+Not suitable for huge systems
+
+Difference Between Physical & Logical Clock
+Physical Clock	Logical Clock
+Real time	Event ordering
+Uses hardware clock	Uses counters
+Example: 10:30 AM	Event1 before Event2
+Why Synchronization Needed?
+Event ordering
+
+Consistency
+
+Logging
+
+Transaction coordination
+
+Distributed databases
+
+Other Clock Synchronization Algorithms
+Algorithm	Purpose
+Cristian’s Algorithm	Synchronize using time server
+NTP	Internet clock synchronization
+Lamport Clock	Logical event ordering
+Vector Clock	Detect causality
+OOP Concepts Used
+1. Class
+class BerkelyClock
+2. Object
+Scanner sc
+3. Encapsulation
+Data and methods inside class.
+
+4. Abstraction
+User only gives input, internal calculation hidden.
+
+Questions Examiner Can Ask
+Basic Questions
+1. What is Distributed System?
+Collection of independent computers working together.
+
+2. Why clock synchronization needed?
+To maintain same time across systems.
+
+3. What is Berkeley algorithm?
+Clock synchronization algorithm using average time.
+
+4. Who is master node?
+Node coordinating synchronization.
+
+5. What are slave nodes?
+Nodes whose clocks are adjusted.
+
+Technical Questions
+6. Why average calculated?
+To minimize total clock difference.
+
+7. Why array used?
+To store all node times.
+
+8. Why Scanner used?
+For user input.
+
+9. What happens if master fails?
+Synchronization stops.
+
+10. What is outlier?
+Node with highly incorrect time.
+
+Viva Questions With Answers
+Q. Difference between Cristian and Berkeley algorithm?
+Cristian	Berkeley
+Uses UTC server	No UTC needed
+Centralized	Semi-distributed
+Q. Why integer array used?
+To store integer time values of nodes.
+
+Q. Why static in main?
+So JVM can call main without object.
+
+Q. Why sc.close()?
+To release resources.
+
+Important Points To Tell Examiner
+Master calculates average time.
+
+Slave nodes adjust clocks.
+
+Average minimizes synchronization error.
+
+Berkeley works without external UTC source.
+
+Used in distributed systems.
+
+
+provide questions,defintions examiner can ask???
+
+Important Viva Questions & Definitions for Berkeley Clock Synchronization
+These are the most commonly asked oral/viva questions for the Distributed Systems practical on the .
+
+1. What is a Distributed System?
+Answer
+A Distributed System is a collection of multiple independent computers that communicate and work together as a single system.
+
+Example
+Google servers
+
+Banking systems
+
+Cloud computing
+
+2. What is Clock Synchronization?
+Answer
+Clock synchronization is the process of making all clocks in a distributed system show approximately the same time.
+
+3. Why is Clock Synchronization Necessary?
+Answer
+It is necessary because:
+
+Event ordering
+
+Data consistency
+
+Logging accuracy
+
+Transaction management
+
+Coordination between systems
+
+4. What is Berkeley Algorithm?
+Answer
+Berkeley Algorithm is a clock synchronization algorithm in which one node acts as master and synchronizes all slave clocks by calculating average time.
+
+5. Who is Master Node?
+Answer
+The node responsible for collecting time from all systems and calculating synchronized time is called Master Node.
+
+6. What are Slave Nodes?
+Answer
+Nodes whose clocks are adjusted according to master node are called Slave Nodes.
+
+7. What is Physical Clock?
+Answer
+A physical clock measures actual real-world time.
+
+Example
+System clock
+
+Wrist watch
+
+8. What is Logical Clock?
+Answer
+Logical clock is used to maintain order of events in distributed systems instead of actual time.
+
+9. Difference Between Physical and Logical Clock
+Physical Clock	Logical Clock
+Measures real time	Measures event sequence
+Uses hardware	Uses counters
+Example: 10:30 AM	Event1 → Event2
+10. What is Clock Drift?
+Answer
+Clock drift means clocks of computers move apart over time because of hardware differences.
+
+11. What is UTC?
+Answer
+UTC (Coordinated Universal Time) is the global standard time used worldwide.
+
+12. Does Berkeley Algorithm Use UTC?
+Answer
+No.
+
+It synchronizes clocks internally without using UTC server.
+
+13. Steps of Berkeley Algorithm
+Answer
+Select master node
+
+Master asks time from slaves
+
+Master calculates average
+
+Adjustment values calculated
+
+Updated time sent to all nodes
+
+14. Why Average Time is Calculated?
+Answer
+Average time minimizes overall clock difference among systems.
+
+Formula:
+
+Average Time
+=
+Sum of all clock times
+Number of nodes
+Average Time= 
+Number of nodes
+Sum of all clock times
+​
+ 
+
+15. What is Time Adjustment?
+Answer
+Difference between average time and current node time.
+
+Formula:
+
+Adjustment
+=
+Average Time
+−
+Node Time
+Adjustment=Average Time−Node Time
+
+16. What Happens if Master Node Fails?
+Answer
+Clock synchronization stops.
+
+Another node must be selected as master using election algorithm.
+
+17. What is an Outlier?
+Answer
+A node having extremely incorrect time compared to others is called outlier.
+
+18. Why Ignore Outliers?
+Answer
+Because they affect average calculation and reduce synchronization accuracy.
+
+19. What is Network Delay?
+Answer
+Time required for data/message to travel through network.
+
+20. How Network Delay Affects Berkeley Algorithm?
+Answer
+Delay causes inaccurate synchronization because message reaches late.
+
+21. Advantages of Berkeley Algorithm
+Answer
+Simple
+
+No UTC needed
+
+Good for LAN
+
+Accurate average synchronization
+
+22. Disadvantages of Berkeley Algorithm
+Answer
+Master failure problem
+
+Delay affects accuracy
+
+Not suitable for very large systems
+
+23. What is NTP?
+Answer
+NTP (Network Time Protocol) synchronizes clocks over internet.
+
+24. Difference Between Berkeley and Cristian Algorithm
+Berkeley	Cristian
+No UTC needed	Uses UTC server
+Average based	Server based
+Master calculates average	Client adjusts using server
+25. What is Lamport Clock?
+Answer
+A logical clock algorithm used to maintain order of events in distributed systems.
+
+26. What is Vector Clock?
+Answer
+An advanced logical clock used to determine causal relationships between events.
+
+27. Why Arrays Used in Program?
+Answer
+To store clock times of all nodes.
+
+int[] time = new int[n];
+28. Why Scanner Class Used?
+Answer
+To take user input from keyboard.
+
+Scanner sc = new Scanner(System.in);
+29. What Does nextInt() Do?
+Answer
+Reads integer input from user.
+
+30. What is Purpose of Loop?
+Answer
+Loop is used to process all nodes repeatedly.
+
+31. Why static Used in Main Function?
+Answer
+Because JVM can call main method without creating object.
+
+32. Why void Used in Main Function?
+Answer
+Because main function does not return any value.
+
+33. What is Time Complexity of Program?
+Answer
+O
+(
+n
+)
+O(n)
+Because loops execute n times.
+
+34. What is Synchronization?
+Answer
+Synchronization means coordinating systems to maintain same state/time.
+
+35. What is Distributed Computing?
+Answer
+Using multiple computers together to solve a problem.
+
+36. What is Election Algorithm?
+Answer
+Algorithm used to select leader/master node in distributed systems.
+
+37. What are Real-Time Distributed Systems?
+Answer
+Systems where tasks must complete within strict timing constraints.
+
+Example:
+
+Air traffic control
+
+Banking
+
+Stock market
+
+38. Why Berkeley Algorithm is Called Centralized?
+Answer
+Because one master node controls synchronization process.
+
+39. What Improvements Can Be Made?
+Answer
+Ignore outliers
+
+Backup master node
+
+Reduce network delay
+
+Better averaging techniques
+
+40. Explain Working of Your Program
+Simple Answer for Viva
+User enters node times
+
+Program calculates average time
+
+Adjustment values are found
+
+All clocks updated to same time
+
+Tricky Questions Examiner May Ask
+Q1. Why not directly copy master time to all nodes?
+Answer
+Because master clock itself may be inaccurate. Average gives better synchronization.
+
+Q2. Can Berkeley algorithm work on internet?
+Answer
+Generally used in LAN because internet delays are large.
+
+Q3. Which node becomes master?
+Answer
+Chosen using leader/election algorithm.
+
+Q4. Is Berkeley algorithm fault tolerant?
+Answer
+Partially. Master failure affects system.
+
+Q5. Which is better: Logical or Physical clock?
+Answer
+Depends on requirement:
+
+Physical → actual time
+
+Logical → event ordering
+
+Definitions Examiner Can Ask
+Term	Definition
+Distributed System	Multiple computers working together
+Clock Drift	Difference between clocks over time
+Synchronization	Making clocks equal
+Master Node	Main coordinating node
+Slave Node	Node adjusted by master
+UTC	Universal standard time
+Outlier	Abnormal clock value
+Logical Clock	Event ordering clock
+Physical Clock	Real-world time clock
+NTP	Internet time synchronization protocol
+One-Line Quick Answers
+What is Berkeley Algorithm?
+Average-based clock synchronization algorithm.
+
+Main Goal?
+Synchronize clocks in distributed systems.
+
+Main Problem Solved?
+Clock drift.
+
+Who Calculates Average?
+Master node.
+
+Formula Used?
+Average
+=
+∑
+Clock Times
+n
+Average= 
+n
+∑Clock Times
+​
+ 
+
+Most Important Questions (Highly Asked)
+Difference between logical and physical clock
+
+Why synchronization needed
+
+Berkeley algorithm steps
+
+Difference between Cristian and Berkeley
+
+Advantages/disadvantages
+
+Master node failure
+
+Clock drift meaning
+
+Time complexity
+
+Why average calculated
+
+Explain code working completely
+1. Difference Between Logical Clock and Physical Clock
+Logical ClockPhysical ClockUsed for event orderingUsed for real-world timeDoes not show actual timeShows actual timeBased on countersBased on hardware clockUsed in distributed systemsUsed in normal systemsExample: Lamport ClockExample: System clock
+
+Simple Viva Answer
+Physical Clock
+Measures actual real time like:
+10:30 AM
+Logical Clock
+Maintains sequence/order of events.
+Example:
+Event A happened before Event B
+
+2. Why Synchronization Needed?
+Answer
+Synchronization is needed because clocks of different systems become different over time due to clock drift.
+
+Uses
+
+
+Event ordering
+
+
+Database consistency
+
+
+Accurate logging
+
+
+Transaction coordination
+
+
+Communication between systems
+
+
+
+Example
+Suppose:
+
+
+Server1 time = 10:00
+
+
+Server2 time = 10:05
+
+
+Now logs become incorrect.
+So synchronization is necessary.
+
+3. Berkeley Algorithm Steps
+Step 1
+Select Master Node
+One node becomes coordinator.
+
+Step 2
+Master Requests Time
+Master asks all slave nodes for current clock time.
+
+Step 3
+Collect Times
+All nodes send their time.
+Example:
+10 20 15
+
+Step 4
+Calculate Average
+Formula:
+Average=Sum of all clock timesn\text{Average} = \frac{\text{Sum of all clock times}}{n}Average=nSum of all clock times​
+Example:
+(10 + 20 + 15)/3 = 15
+
+Step 5
+Calculate Adjustments
+Formula:
+Adjustment=Average Time−Current Node Time\text{Adjustment} = \text{Average Time} - \text{Current Node Time}Adjustment=Average Time−Current Node Time
+
+Step 6
+Update All Clocks
+All clocks become synchronized.
+
+4. Difference Between Cristian and Berkeley Algorithm
+Cristian AlgorithmBerkeley AlgorithmUses UTC time serverNo UTC neededCentralizedAverage basedClient asks server timeMaster calculates averageDepends on accurate serverInternal synchronizationEasier implementationBetter local synchronization
+
+Simple Viva Answer
+Cristian Algorithm
+Uses external time server.
+Berkeley Algorithm
+Uses average of all clocks.
+
+5. Advantages and Disadvantages
+Advantages
+1. No UTC Server Needed
+Works internally.
+
+2. Simple Algorithm
+Easy to implement.
+
+3. Better Synchronization
+Average minimizes error.
+
+4. Useful in LAN
+Good for local distributed systems.
+
+Disadvantages
+1. Master Failure Problem
+If master fails, synchronization stops.
+
+2. Network Delay
+Delay affects accuracy.
+
+3. Not Suitable for Large Networks
+Internet delays become high.
+
+6. Master Node Failure
+Answer
+If master node fails:
+
+
+Synchronization stops
+
+
+No node can calculate average
+
+
+System needs new master
+
+
+
+Solution
+Use:
+
+
+Election Algorithm
+
+
+Backup Master Node
+
+
+
+Simple Viva Answer
+“If master node crashes, another node must be elected as new master.”
+
+7. What is Clock Drift?
+Answer
+Clock drift means clocks of different computers become different over time.
+
+Why Happens?
+Because:
+
+
+Hardware clocks run at slightly different speeds.
+
+
+
+Example
+After some time:
+Node1 = 10:00Node2 = 10:03Node3 = 09:58
+This difference is called clock drift.
+
+8. Time Complexity
+Answer
+Time Complexity:
+O(n)O(n)O(n)
+
+Why?
+Because loops run n times.
+Loops Used:
+
+
+Input loop
+
+
+Sum loop
+
+
+Adjustment loop
+
+
+Synchronization loop
+
+
+
+9. Why Average Calculated?
+Answer
+Average is calculated to minimize overall clock difference among all nodes.
+
+Example
+Times:
+10 20 15
+Average:
+15
+Adjustments:
++5  -5  0
+Now all become synchronized.
+
+Important Point
+Directly copying master time may be inaccurate because master clock itself may be wrong.
+Average gives better synchronization.
+
+10. Explain Code Working Completely
+Step-by-Step Working
+
+Step 1: Import Package
+import java.util.*;
+Used for Scanner class.
+
+Step 2: Main Class
+public class BerkelyClock
+Creates class.
+
+Step 3: Main Function
+public static void main(String[] args)
+Program execution starts here.
+
+Step 4: Create Scanner Object
+Scanner sc = new Scanner(System.in);
+Used to take user input.
+
+Step 5: Input Number of Nodes
+int n = sc.nextInt();
+Stores total nodes.
+Example:
+3
+
+Step 6: Create Array
+int[] time = new int[n];
+Stores times of all nodes.
+
+Step 7: Input Node Times
+for(int i=0;i<n;i++)
+Loop takes time for every node.
+Example:
+10 20 15
+
+Step 8: Calculate Sum
+sum += time[i];
+Calculates total time.
+Example:
+45
+
+Step 9: Calculate Average
+avg = sum / n;
+Example:
+45/3 = 15
+
+Step 10: Calculate Adjustment
+diff = avg - time[i];
+Finds how much each node must change.
+
+Step 11: Synchronize Clocks
+time[i] = avg;
+All nodes become:
+15
+
+Step 12: Close Scanner
+sc.close();
+Releases memory/resources.
+
+Short 30-Second Viva Answer
+“First, the program takes clock times of all nodes. Then it calculates average time. After that, adjustment values are calculated for each node. Finally, all clocks are updated to synchronized average time.”
+
+
+How To Explain Output in Viva
+
+Suppose your output is:
+
+Enter number of nodes: 3
+
+Node 1: 10
+Node 2: 20
+Node 3: 15
+
+Average time: 15
+
+Adjustments:
+Node 1 adjustment: 5
+Node 2 adjustment: -5
+Node 3 adjustment: 0
+
+Synchronized Time:
+Node 1: 15
+Node 2: 15
+Node 3: 15
+Step-by-Step Output Explanation
+1. Number of Nodes
+Enter number of nodes: 3
+Explanation
+
+There are 3 computers/nodes in distributed system.
+
+2. Node Times
+Node 1: 10
+Node 2: 20
+Node 3: 15
+Explanation
+
+Each node has different clock time.
+
+Node	Current Time
+1	10
+2	20
+3	15
+
+This difference occurs because of clock drift.
+
+3. Average Time
+Average time: 15
+Explanation
+
+Simple Explanation of What This Code Actually Does
+
+You can explain your code to examiner like this:
+
+Simple 30-Second Explanation
+
+“This program simulates Berkeley Clock Synchronization Algorithm. It takes time values of multiple nodes/computers as input, calculates their average time, finds adjustment needed for each node, and finally synchronizes all clocks to the same average time.”
+
+Very Simple Real-Life Explanation
+
+Imagine:
+
+3 friends have watches
+All watches show different times
+
+Example:
+
+Friend	Time
+A	10
+B	20
+C	15
+
+Now instead of copying one watch time:
+
+We calculate average
+
+Average:
+
+3
+10+20+15
+	​
+
+=15
+
+Then:
+
+A adds +5
+B subtracts -5
+C remains same
+
+Now all watches become:
+
+15
+
+Your program does exactly this.
+
+What Each Part of Code Does
+1. Takes Number of Nodes
+int n = sc.nextInt();
+
+Example:
+
+3
+
+Meaning:
+
+Total 3 computers/nodes.
+2. Takes Time of Each Node
+time[i] = sc.nextInt();
+
+Example:
+
+10
+20
+15
+
+Stores all times inside array.
+
+3. Calculates Total Sum
+sum += time[i];
+
+Adds all times.
+
+Example:
+
+10 + 20 + 15 = 45
+4. Calculates Average Time
+avg = sum / n;
+
+Formula:
+
+Average=
+Number of Nodes
+Sum
+	​
+
+
+Example:
+
+45 / 3 = 15
+5. Finds Adjustment for Every Node
+diff = avg - time[i];
+
+Example:
+
+Node	Current Time	Average	Adjustment
+1	10	15	+5
+2	20	15	-5
+3	15	15	0
+6. Synchronizes All Clocks
+time[i] = avg;
+
+Now all become:
+
+15
+Final Goal of Program
+
+The main goal is:
+
+✅ Make all node clocks equal
+✅ Remove time difference
+✅ Synchronize distributed systems
+
+One-Line Explanation for Viva
+
+“The program synchronizes different node clocks by calculating average time and updating all clocks to the same value.”
+
+Simple Analogy You Can Tell Examiner
+
+“It is like multiple students comparing watch times and setting all watches to one common average time.”
+
+Input → Processing → Output
+Input
+10 20 15
+Processing
+
+Average:
+
+3
+10+20+15
+	​
+
+=15
+
+Output
+All nodes synchronized to 15
+Important Viva Keywords
+
+Use these words while explaining:
+
+Node
+Clock synchronization
+Average time
+Adjustment
+Distributed system
+Master node
+Synchronization
+Super Simple Final Explanation
+
+“This code behaves like a master node in Berkeley Algorithm. It collects time from all nodes, calculates average time, computes adjustments, and synchronizes all clocks to one common time.”

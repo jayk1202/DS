@@ -1,0 +1,1310 @@
+Provide all steps from download  to end run output all ,explain definitions,examples.Now explain is above assignment along with their code ,explain functions used .working of code,explain each line of code why this line ,what it does .Provide what commands used to run each assignment .                                                                                                                           package org.me.calculator; 
+
+import javax.jws.WebService;
+import javax.jws.WebMethod;
+import javax.jws.WebParam;
+
+@WebService(serviceName = "NewWebService")
+public class NewWebService {
+
+    @WebMethod(operationName = "add")
+    public int add(@WebParam(name = "a") int a,
+                   @WebParam(name = "b") int b) {
+
+        return a + b;
+    }
+
+    @WebMethod(operationName = "subtract")
+    public int subtract(@WebParam(name = "a") int a,
+                        @WebParam(name = "b") int b) {
+
+        return a - b;
+    }
+
+    @WebMethod(operationName = "multiply")
+    public int multiply(@WebParam(name = "a") int a,
+                        @WebParam(name = "b") int b) {
+
+        return a * b;
+    }
+
+    @WebMethod(operationName = "divide")
+    public double divide(@WebParam(name = "a") int a,
+                         @WebParam(name = "b") int b) {
+
+        if (b == 0) {
+            return 0;
+        }
+
+        return (double) a / b;
+    }
+}                                                                                                                                         ASSIGNMENT NO. 8
+
+Title: Web Services
+Aim: To create a simple web service and write any distributed application to consume the web
+service.
+Objective:
+1. To understands the fundaments of web services, architecture and its types.
+2. To create a simple web service.
+
+Tools / Environment:
+Java Programming Environment, JDK 8, Netbeans IDE with GlassFish Server
+Related Theory:
+Web Service:
+A web service can be defined as a collection of open protocols and standards for
+exchanging information among systems or applications.
+
+A service can be treated as a web service if:
+The service is discoverable through a simple lookup
+It uses a standard XML format for messaging
+It is available across internet/intranet networks.
+It is a self-describing service through a simple XML syntax
+The service is open to, and not tied to, any operating system/programming language
+
+Types of Web Services:
+There are two types of web services:
+1. SOAP: SOAP stands for Simple Object Access Protocol. SOAP is an XML based
+industry standard protocol for designing and developing web services. Since it‟s XML
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 37
+based, it‟s platform and language independent. So, our server can be based on JAVA and
+client can be on NET, PHP etc. and vice versa.
+
+2. REST: REST (Representational State Transfer ) is an architectural style for developing
+web services. It‟s getting popularity recently because it has small learning curve when
+compared to SOAP. Resources are core concepts of Restful web services and they are
+uniquely identified by their URIs.
+Web service architectures:
+As part of a web service architecture, there exist three major roles.
+Service Provider is the program that implements the service agreed for the web service and
+exposes the service over the internet/intranet for other applications to interact with.
+Service Requestor is the program that interacts with the web service exposed by the Service
+Provider. It makes an invocation to the web service over the network to the Service Provider and
+exchanges information.
+Service Registry acts as the directory to store references to the web services.
+The following are the steps involved in a basic SOAP web service operational behavior:
+1. The client program that wants to interact with another application prepares its request
+content as a SOAP message.
+2. Then, the client program sends this SOAP message to the server web service as an HTTP
+POST request with the content passed as the body of the request.
+3. The web service plays a crucial role in this step by understanding the SOAP request and
+converting it into a set of instructions that the server program can understand.
+4. The server program processes the request content as programmed and prepares the output
+as the response to the SOAP request.
+5. Then, the web service takes this response content as a SOAP message and reverts to the
+SOAP HTTP request invoked by the client program with this response.
+6. The client program web service reads the SOAP response message to receive the
+outcome of the server program for the request content it sent as a request.
+SOAP web services
+Simple Object Access Protocol (SOAP) is an XML-based protocol for accessing web services.
+
+It is a W3C recommendation for communication between two applications, and it is a platform-
+and language-independent technology in integrated distributed applications.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 38
+While XML and HTTP together make the basic platform for web services, the following are the
+key components of standard SOAP web services:
+Universal Description, Discovery, and Integration (UDDI): UDDI is an XMLbased
+framework for describing, discovering, and integrating web services. It acts as a directory of web
+service interfaces described in the WSDL language.
+Web Services Description Language (WSDL): WSDL is an XML document containing
+information about web services, such as the method name, method parameters, and how to
+invoke the service. WSDL is part of the UDDI registry. It acts as an interface between
+applications that want to interact based on web services. The following diagram shows the
+interaction between the UDDI, Service Provider, and service consumer in SOAP web services:
+
+RESTful web services
+REST stands for Representational State Transfer. RESTful web services are considered a
+performance-efficient alternative to the SOAP web services. REST is an architectural style, not a
+protocol. Refer to the following diagram:
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 39
+While both SOAP and RESTful support efficient web service development, the difference
+between these two technologies can be checked out in the following table :
+
+Conclusion:
+This assignment, described the Web services approach to the Service Oriented
+Architecture concept. Also, described the Java APIs for programming Web services and
+demonstrated examples of their use by providing detailed step-by-step examples of how to
+program Web services in Java.
+
+Outcome:
+1. Students understand the concept of web services.
+2. Students developed web service and write any distributed application to consume the web
+service.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 40
+FAQ
+1. What Is a Web Service?
+2. Explain Architecture of web services w. r. to Provider, Requestor, Service registry and
+Broker?
+3. What is WSDL?
+4. List types of Web services?
+5. Differentiate between SOAP and REST?
+6. List the examples of web services?
+7. List applications of web services?
+ASSIGNMENT NO. 8 — Web Services (SOAP Web Service in Java)
+Aim
+
+To create a simple web service and write a distributed application to consume the web service.
+
+1. What is a Web Service?
+
+A Web Service is a software component that allows two applications to communicate over a network using standard protocols like HTTP and XML.
+
+Simple meaning:
+
+One application provides services.
+Another application uses those services through internet/intranet.
+
+Example:
+
+Weather app getting temperature from weather server.
+UPI app communicating with bank server.
+Railway app checking seat availability from railway server.
+2. Real Life Example
+
+Suppose:
+
+Your mobile app wants calculator operations.
+Instead of calculating locally, it sends request to server.
+
+Example:
+
+Client sends: Add 10 and 20
+Server calculates and returns: 30
+
+This communication is done using Web Services.
+
+3. Types of Web Services
+1. SOAP Web Service
+
+SOAP = Simple Object Access Protocol
+
+Features:
+
+XML based
+Platform independent
+Uses WSDL
+More secure
+Standard protocol
+
+Example:
+Java server ↔ .NET client
+
+2. REST Web Service
+
+REST = Representational State Transfer
+
+Features:
+
+Lightweight
+Faster
+Uses JSON mostly
+Simple URLs
+
+Example:
+
+Instagram API
+Weather API
+4. Difference Between SOAP and REST
+SOAP	REST
+Protocol	Architectural Style
+XML only	JSON/XML
+Slower	Faster
+Uses WSDL	Uses URI
+More secure	Lightweight
+Complex	Simple
+5. Architecture of Web Service
+
+There are 3 components:
+
+1. Service Provider
+
+Provides service.
+
+Example:
+Your calculator server.
+
+2. Service Requestor
+
+Uses service.
+
+Example:
+Client application.
+
+3. Service Registry
+
+Stores service details.
+
+Example:
+UDDI registry.
+
+6. Important Definitions
+WSDL
+
+Web Services Description Language
+
+It describes:
+
+Methods
+Parameters
+Return types
+Service location
+
+Simple meaning:
+It is like instruction manual of web service.
+
+Example:
+
+http://localhost:8080/CalculatorWebService/NewWebService?WSDL
+UDDI
+
+Universal Description Discovery and Integration
+
+Used for:
+
+Registering services
+Discovering services
+
+Like telephone directory of web services.
+
+7. Software Required
+Download Requirements
+1. JDK 8
+
+Download:
+Oracle JDK 8
+
+Install path example:
+
+C:\Program Files\Java\jdk1.8.0_xx
+2. NetBeans IDE 8.2
+
+Download:
+NetBeans 8.2
+
+3. GlassFish Server 4.1.1
+
+Usually comes with NetBeans.
+
+If not:
+GlassFish Server
+
+8. Configure JDK in NetBeans
+Steps
+Step 1
+
+Install JDK 8.
+
+Step 2
+
+Open NetBeans.
+
+Step 3
+
+Go to:
+
+Tools → Java Platforms
+
+Add JDK 8.
+
+9. Create Web Service Project
+Step-by-Step
+Step 1
+
+Open NetBeans.
+
+Step 2
+
+Click:
+
+File → New Project
+Step 3
+
+Select:
+
+Java Web → Web Application
+
+Click Next.
+
+Step 4
+
+Project Name:
+
+CalculatorWebService
+
+Click Next.
+
+Step 5
+
+Server:
+
+GlassFish Server
+
+Java EE Version:
+
+Java EE 7 Web
+
+Finish.
+
+10. Create Package
+Steps
+
+Right click:
+
+Source Packages
+
+Select:
+
+New → Java Package
+
+Package name:
+
+org.me.calculator
+11. Create Web Service
+Steps
+
+Right click package:
+
+New → Web Service
+
+Name:
+
+NewWebService
+
+Finish.
+
+NetBeans automatically creates:
+
+@WebService
+public class NewWebService
+12. Complete Code
+package org.me.calculator;
+
+import javax.jws.WebService;
+import javax.jws.WebMethod;
+import javax.jws.WebParam;
+
+@WebService(serviceName = "NewWebService")
+public class NewWebService {
+
+    @WebMethod(operationName = "add")
+    public int add(@WebParam(name = "a") int a,
+                   @WebParam(name = "b") int b) {
+
+        return a + b;
+    }
+
+    @WebMethod(operationName = "subtract")
+    public int subtract(@WebParam(name = "a") int a,
+                        @WebParam(name = "b") int b) {
+
+        return a - b;
+    }
+
+    @WebMethod(operationName = "multiply")
+    public int multiply(@WebParam(name = "a") int a,
+                        @WebParam(name = "b") int b) {
+
+        return a * b;
+    }
+
+    @WebMethod(operationName = "divide")
+    public double divide(@WebParam(name = "a") int a,
+                         @WebParam(name = "b") int b) {
+
+        if (b == 0) {
+            return 0;
+        }
+
+        return (double) a / b;
+    }
+}
+13. Line-by-Line Code Explanation
+Package Declaration
+package org.me.calculator;
+
+Meaning:
+
+Organizes Java files into folder structure.
+
+Why used?
+
+Avoid naming conflicts.
+Better management.
+Import Statements
+import javax.jws.WebService;
+
+Purpose:
+Used to declare class as Web Service.
+
+import javax.jws.WebMethod;
+
+Purpose:
+Marks method accessible through web service.
+
+import javax.jws.WebParam;
+
+Purpose:
+Used to define parameter names in SOAP request.
+
+Web Service Annotation
+@WebService(serviceName = "NewWebService")
+
+Meaning:
+Makes this class a SOAP web service.
+
+serviceName
+
+Name visible to clients.
+
+Class Declaration
+public class NewWebService {
+
+Creates service class.
+
+ADD METHOD
+@WebMethod(operationName = "add")
+
+Meaning:
+Expose method as web operation.
+
+SOAP clients can call:
+
+add()
+public int add(...)
+
+Returns integer result.
+
+@WebParam(name = "a")
+
+Defines SOAP parameter name.
+
+return a + b;
+
+Adds numbers.
+
+Example:
+
+10 + 20 = 30
+SUBTRACT METHOD
+return a - b;
+
+Subtracts values.
+
+Example:
+
+20 - 5 = 15
+MULTIPLY METHOD
+return a * b;
+
+Multiplies numbers.
+
+Example:
+
+5 * 6 = 30
+DIVIDE METHOD
+public double divide(...)
+
+Uses double because division may produce decimal.
+
+Example:
+
+5 / 2 = 2.5
+Division by Zero Check
+if (b == 0)
+
+Checks denominator.
+
+Why needed?
+Division by zero causes error.
+
+return 0;
+
+Returns zero safely.
+
+return (double) a / b;
+
+Type casting.
+
+Without casting:
+
+5/2 = 2
+
+With casting:
+
+5/2 = 2.5
+14. How Program Works Internally
+Step-by-Step Flow
+Step 1
+
+Client sends SOAP request.
+
+Example:
+
+add(10,20)
+Step 2
+
+HTTP request goes to GlassFish server.
+
+Step 3
+
+Web service receives request.
+
+Step 4
+
+Method executes.
+
+return a + b;
+Step 5
+
+SOAP XML response generated.
+
+Step 6
+
+Client receives response.
+
+30
+15. Deploy and Run
+Step 1
+
+Right click project.
+
+Click:
+
+Run
+
+OR
+
+Press:
+
+Shift + F6
+16. Output
+
+Server starts:
+
+GlassFish Server started.
+
+Browser opens:
+
+http://localhost:8080/CalculatorWebService/
+17. Open WSDL File
+
+Open:
+
+http://localhost:8080/CalculatorWebService/NewWebService?WSDL
+
+You will see XML description.
+
+18. Test Web Service
+Steps
+Step 1
+
+Go to:
+
+Projects → Web Services
+Step 2
+
+Right click:
+
+NewWebService
+Step 3
+
+Click:
+
+Test Web Service
+
+Browser opens testing page.
+
+19. Example Test
+Add Operation
+
+Input:
+
+a = 10
+b = 20
+
+Output:
+
+30
+Divide Operation
+
+Input:
+
+a = 10
+b = 4
+
+Output:
+
+2.5
+20. Commands Used
+
+Usually NetBeans handles commands automatically.
+
+But internally:
+
+Compile
+javac NewWebService.java
+Run Server
+
+GlassFish automatically deploys.
+
+21. Important Files Created
+File	Purpose
+NewWebService.java	Main web service
+web.xml	Deployment config
+WSDL	Service description
+build.xml	Build automation
+MANIFEST.MF	Metadata
+22. What Examiner Can Ask
+Basic Questions
+What is Web Service?
+
+Application communicating over network using standard protocols.
+
+What is SOAP?
+
+XML based protocol for web services.
+
+What is REST?
+
+Architectural style using URI and HTTP.
+
+What is WSDL?
+
+XML document describing web service.
+
+Why XML used in SOAP?
+
+Platform independent data exchange.
+
+What is UDDI?
+
+Directory of web services.
+
+Difference between SOAP and REST?
+
+SOAP uses XML and WSDL.
+REST uses JSON and URI.
+
+Why GlassFish used?
+
+Application server for deploying web applications.
+
+Why @WebService used?
+
+Makes class available as web service.
+
+Why @WebMethod used?
+
+Exposes method to clients.
+
+Why @WebParam used?
+
+Defines parameter names.
+
+Why check divide by zero?
+
+To avoid arithmetic exception.
+
+23. OOP Concepts Used
+Concept	Used In
+Class	NewWebService
+Object	Service instance
+Encapsulation	Methods inside class
+Abstraction	Client only sees service methods
+Polymorphism	Possible in extensions
+24. Viva Questions with Answers
+Q1. What is SOAP?
+
+SOAP is XML based communication protocol for web services.
+
+Q2. What is WSDL?
+
+It describes methods and parameters of web service.
+
+Q3. What protocol used?
+
+HTTP protocol.
+
+Q4. Why SOAP platform independent?
+
+Because XML is platform independent.
+
+Q5. Difference between SOAP and REST?
+
+SOAP uses XML.
+REST mostly uses JSON.
+
+Q6. What is endpoint URL?
+
+URL where service available.
+
+Example:
+
+http://localhost:8080/CalculatorWebService/NewWebService
+25. Conclusion
+SOAP web service created successfully.
+Arithmetic operations exposed over network.
+Service tested using WSDL and browser.
+Understood SOAP architecture and working.
+26. Final Short Explanation for Viva
+
+“This program creates a SOAP-based calculator web service using Java, NetBeans, and GlassFish. The service provides add, subtract, multiply, and divide operations. @WebService exposes the class as a web service, and @WebMethod exposes methods to clients. Clients can access service through WSDL URL over HTTP protocol.”
+
+provide defintions that can be asked 
+
+Important Definitions for Viva (Web Services Assignment)
+1. Web Service
+
+A Web Service is a software application that allows two different applications to communicate over a network using standard protocols like HTTP, XML, SOAP, or REST.
+
+Simple Definition
+
+It is a service available over the internet/intranet for communication between applications.
+
+Example
+
+UPI apps communicating with bank servers.
+
+2. SOAP
+
+SOAP (Simple Object Access Protocol) is an XML-based protocol used for exchanging information between applications in web services.
+
+Features
+Uses XML
+Platform independent
+Language independent
+Secure and standardized
+3. REST
+
+REST (Representational State Transfer) is an architectural style used for developing lightweight web services.
+
+Features
+Uses HTTP methods
+Faster than SOAP
+Mostly uses JSON
+Simple and lightweight
+4. WSDL
+
+WSDL (Web Services Description Language) is an XML document that describes:
+
+Methods of web service
+Parameters
+Return types
+Service location
+Simple Meaning
+
+It is the instruction manual of a web service.
+
+5. UDDI
+
+UDDI (Universal Description Discovery and Integration) is a directory used for registering and discovering web services.
+
+Simple Meaning
+
+It is like a phone directory for web services.
+
+6. XML
+
+XML (Extensible Markup Language) is a markup language used to store and transport data.
+
+Features
+Human readable
+Platform independent
+Self descriptive
+7. HTTP
+
+HTTP (HyperText Transfer Protocol) is a communication protocol used for transferring data over the internet.
+
+Used In
+
+SOAP and REST web services.
+
+8. Service Provider
+
+A Service Provider is the application that creates and exposes the web service.
+
+Example
+
+Your calculator server application.
+
+9. Service Requestor (Client)
+
+A Service Requestor is the application that uses the web service.
+
+Example
+
+Browser or client application calling calculator service.
+
+10. Service Registry
+
+A Service Registry stores information about available web services.
+
+Example
+
+UDDI registry.
+
+11. Endpoint URL
+
+An Endpoint URL is the address where the web service is available.
+
+Example
+http://localhost:8080/CalculatorWebService/NewWebService
+12. GlassFish Server
+
+GlassFish is a Java Application Server used to deploy and run Java web applications and web services.
+
+13. NetBeans IDE
+
+NetBeans is an Integrated Development Environment (IDE) used for developing Java applications.
+
+14. JDK
+
+JDK (Java Development Kit) is a software package containing tools required to develop Java programs.
+
+Contains
+Compiler
+JVM
+Libraries
+15. JVM
+
+JVM (Java Virtual Machine) is responsible for running Java bytecode.
+
+Function
+
+Converts bytecode into machine code.
+
+16. Annotation
+
+Annotations are special symbols starting with @ that provide extra information to Java compiler/runtime.
+
+Example
+@WebService
+17. @WebService
+
+@WebService is an annotation used to declare a Java class as a web service.
+
+18. @WebMethod
+
+@WebMethod exposes a Java method to clients through web service.
+
+19. @WebParam
+
+@WebParam defines the parameter names used in SOAP requests.
+
+20. SOAP Message
+
+A SOAP Message is an XML document sent between client and server.
+
+Contains
+Request
+Response
+Data
+21. Deployment
+
+Deployment means placing application on server so users can access it.
+
+22. Distributed Application
+
+A Distributed Application is an application whose components run on different systems but communicate over network.
+
+Example
+
+Client-server applications.
+
+23. Platform Independent
+
+Platform independent means software can run on any operating system without modification.
+
+Example
+
+Java programs.
+
+24. Language Independent
+
+Language independent means applications written in different programming languages can communicate.
+
+Example
+
+Java web service used by .NET client.
+
+25. Interoperability
+
+Interoperability means different systems can communicate and work together.
+
+26. URI
+
+URI (Uniform Resource Identifier) identifies a resource uniquely on the internet.
+
+Example
+/api/student/101
+27. API
+
+API (Application Programming Interface) is a set of rules allowing applications to communicate.
+
+28. Client-Server Architecture
+
+In Client-Server Architecture:
+
+Client requests service
+Server provides service
+Example
+
+Browser requesting data from server.
+
+29. XML Parser
+
+An XML Parser reads and processes XML documents.
+
+30. HTTP POST
+
+HTTP POST is a method used to send data from client to server.
+
+SOAP commonly uses POST requests.
+
+31. Operation
+
+Operation means method/function exposed by web service.
+
+Example
+add()
+subtract()
+32. SOAP Envelope
+
+SOAP Envelope is the root element of SOAP message containing request/response data.
+
+33. SOAP Request
+
+SOAP Request is XML sent by client to invoke service.
+
+34. SOAP Response
+
+SOAP Response is XML returned by server containing result.
+
+35. Web Container
+
+A Web Container manages execution of web applications.
+
+Example
+
+GlassFish/Tomcat.
+
+36. Java EE
+
+Java EE (Enterprise Edition) provides technologies for enterprise applications like:
+
+Servlets
+JSP
+Web Services
+37. Servlet
+
+A Servlet is a Java program running on server to handle client requests.
+
+38. IDE
+
+IDE (Integrated Development Environment) is software used for coding, debugging, compiling, and running programs.
+
+Example
+
+NetBeans, Eclipse.
+
+39. Compilation
+
+Compilation converts Java source code into bytecode.
+
+40. Bytecode
+
+Bytecode is intermediate code generated after Java compilation.
+
+It runs on JVM.
+
+Most Frequently Asked One-Line Definitions
+Term	Definition
+Web Service	Software for communication between applications over network
+SOAP	XML based web service protocol
+REST	Lightweight architectural style for web services
+WSDL	XML document describing web service
+UDDI	Directory of web services
+XML	Language for storing/transferring data
+HTTP	Protocol for communication on web
+GlassFish	Java application server
+Endpoint	URL of web service
+Deployment	Hosting application on server
+now tell me how to create txt file in project that includes explanation of all above and then how to put whole project in my pendrive
+
+Part 1 — Create TXT File in NetBeans Project
+
+You want to store:
+
+Theory
+Definitions
+Code explanation
+Viva questions
+inside project folder.
+Method 1 (Easiest) — Using Notepad
+Step 1
+
+Open Notepad.
+
+Press:
+
+Windows + R
+
+Type:
+
+notepad
+
+Press Enter.
+
+Step 2
+
+Copy all explanations into Notepad.
+
+Example:
+
+Assignment No 8 - Web Services
+
+Aim:
+To create SOAP web service.
+
+Definitions:
+1. Web Service...
+2. SOAP...
+Step 3
+
+Click:
+
+File → Save As
+Step 4
+
+Go to your project folder.
+
+Usually location is:
+
+Documents\NetBeansProjects\CalculatorWebService
+
+OR
+
+C:\Users\YourName\Documents\NetBeansProjects\CalculatorWebService
+Step 5
+
+File name:
+
+Explanation.txt
+
+Save as type:
+
+All Files
+
+Click Save.
+
+Output
+
+Now your project contains:
+
+CalculatorWebService
+ ├── Source Packages
+ ├── Web Pages
+ ├── Explanation.txt
+Method 2 — Create TXT File Directly in NetBeans
+Step 1
+
+Right click project:
+
+CalculatorWebService
+Step 2
+
+Select:
+
+New → Other
+Step 3
+
+Choose:
+
+Other → Empty File
+
+Click Next.
+
+Step 4
+
+File Name:
+
+Explanation.txt
+
+Finish.
+
+Step 5
+
+Paste all explanation content.
+
+Press:
+
+Ctrl + S
+
+to save.
+
+Part 2 — How to Put Whole Project into Pendrive
+Step 1 — Insert Pendrive
+
+Insert USB Pendrive into laptop.
+
+Wait until detected.
+
+Example:
+
+E: Drive
+Step 2 — Find Project Folder
+
+Open File Explorer.
+
+Go to:
+
+Documents → NetBeansProjects
+
+You will see:
+
+CalculatorWebService
+Step 3 — Copy Project
+
+Right click:
+
+CalculatorWebService
+
+Click:
+
+Copy
+
+OR
+
+Press:
+
+Ctrl + C
+Step 4 — Open Pendrive
+
+Open:
+
+This PC
+
+Open your Pendrive.
+
+Example:
+
+USB Drive (E:)
+Step 5 — Paste Project
+
+Right click inside pendrive.
+
+Click:
+
+Paste
+
+OR
+
+Press:
+
+Ctrl + V
+Output
+
+Pendrive now contains:
+
+E:
+ └── CalculatorWebService
+      ├── src
+      ├── web
+      ├── build
+      ├── nbproject
+      ├── Explanation.txt
+      └── build.xml
+Important Files to Keep
+
+Do NOT delete these:
+
+Folder/File	Purpose
+src	Java code
+nbproject	NetBeans settings
+web	Web pages
+build.xml	Build file
+Explanation.txt	Viva explanations
+Part 3 — How to Open Project from Pendrive in Another PC
+Step 1
+
+Install:
+
+JDK 8
+NetBeans
+GlassFish
+Step 2
+
+Insert pendrive.
+
+Step 3
+
+Open NetBeans.
+
+Step 4
+
+Click:
+
+File → Open Project
+Step 5
+
+Browse pendrive:
+
+E:\CalculatorWebService
+
+Click:
+
+Open Project
+Step 6
+
+Run project.
+
+Right click project:
+
+Run
+Part 4 — Best Method Before Practical Exam
+
+Create one folder in pendrive:
+
+BE_IT_Practicals
+
+Inside it store all assignments:
+
+BE_IT_Practicals
+ ├── RMI
+ ├── CORBA
+ ├── MPI
+ ├── WebService
+ ├── BullyAlgorithm
+ ├── TokenRing
+ └── Notes
+Part 5 — Extra Tip
+
+Also save:
+
+PDF reports
+Screenshots
+Viva questions
+Output images
+
+inside each assignment folder.
+
+Example:
+
+CalculatorWebService
+ ├── Code
+ ├── OutputScreenshots
+ ├── VivaQuestions
+ ├── Explanation.txt
+
+This helps during viva and submissions.

@@ -1,0 +1,41 @@
+package org.me.calculator;
+
+import javax.jws.WebService;
+import javax.jws.WebMethod;
+import javax.jws.WebParam;
+
+@WebService(serviceName = "NewWebService")
+public class NewWebService {
+
+    @WebMethod(operationName = "add")
+    public int add(@WebParam(name = "a") int a,
+                   @WebParam(name = "b") int b) {
+
+        return a + b;
+    }
+
+    @WebMethod(operationName = "subtract")
+    public int subtract(@WebParam(name = "a") int a,
+                        @WebParam(name = "b") int b) {
+
+        return a - b;
+    }
+
+    @WebMethod(operationName = "multiply")
+    public int multiply(@WebParam(name = "a") int a,
+                        @WebParam(name = "b") int b) {
+
+        return a * b;
+    }
+
+    @WebMethod(operationName = "divide")
+    public double divide(@WebParam(name = "a") int a,
+                         @WebParam(name = "b") int b) {
+
+        if (b == 0) {
+            return 0;
+        }
+
+        return (double) a / b;
+    }
+}

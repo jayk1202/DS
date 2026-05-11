@@ -1,0 +1,2286 @@
+STEP 1 — Open Command Prompt
+
+Open:
+
+cmd
+
+NOT PowerShell preferably.
+
+STEP 2 — Go to Project Folder
+
+Suppose your Eclipse project is inside:
+
+C:\Users\Yash\eclipse-workspace\CORBA
+
+Then run:
+
+cd C:\Users\Yash\eclipse-workspace\CORBA
+STEP 3 — Start ORBD (Naming Service)
+
+Open FIRST terminal window.
+
+Run:
+
+orbd -ORBInitialPort 1050
+
+OR
+
+orbd -ORBInitialPort 1050 -ORBInitialHost localhost
+
+Both work.
+
+IMPORTANT
+
+After running ORBD:
+
+DO NOT CLOSE THIS TERMINAL.
+
+Keep it running.
+
+It starts Naming Service.
+
+WHAT YOU MAY SEE
+
+Sometimes no output appears.
+
+That is NORMAL.
+
+It means:
+
+ORBD is running successfully
+STEP 4 — Run Server
+
+Open SECOND terminal.
+
+Go to project folder again:
+
+cd C:\Users\Yash\eclipse-workspace\CORBA
+
+Now run server:
+
+java rmi.CalculatorServer
+EXPECTED OUTPUT
+Calculator Server ready...
+
+This means:
+
+ORB initialized
+Object registered
+Server waiting for client
+STEP 5 — Run Client
+
+Open THIRD terminal.
+
+Again go to project folder:
+
+cd C:\Users\Yash\eclipse-workspace\CORBA
+
+Run:
+
+java rmi.CalculatorClient
+OUTPUT
+Enter first number:
+
+Enter values.
+
+Example:
+
+Enter first number: 10
+Enter second number: 5
+
+Addition = 15
+Subtraction = 5
+Multiplication = 50
+Division = 2.0
+IMPORTANT FOR ECLIPSE USERS
+
+Since Eclipse already compiles .java files:
+
+Your .class files are usually inside:
+
+bin
+
+So sometimes you must run from bin folder.
+
+Example:
+
+cd C:\Users\Yash\eclipse-workspace\CORBA\bin
+
+Then:
+
+java rmi.CalculatorServer
+
+and:
+
+java rmi.CalculatorClient
+IF "class not found" ERROR COMES
+
+Example:
+
+Error: Could not find or load main class
+
+Then:
+
+Go inside bin folder
+Run command there
+
+Because Eclipse stores compiled classes in bin.
+
+COMPLETE TERMINAL SETUP
+Terminal	Command
+Terminal 1	orbd -ORBInitialPort 1050
+Terminal 2	java rmi.CalculatorServer
+Terminal 3	java rmi.CalculatorClient
+WHAT EACH TERMINAL DOES
+Terminal	Purpose
+ORBD	Naming Service
+Server	Provides calculator service
+Client	Uses calculator remotely
+HOW TO RUN INSIDE ECLIPSE
+
+Actually easiest method.
+
+RUN SERVER IN ECLIPSE
+Right click:
+CalculatorServer.java
+Click:
+Run As → Java Application
+RUN CLIENT
+Right click:
+CalculatorClient.java
+Click:
+Run As → Java Application
+BUT ORBD MUST STILL RUN
+
+Before running server/client:
+
+Open CMD:
+
+orbd -ORBInitialPort 1050
+
+Keep it running.
+
+VERY IMPORTANT EXAM QUESTION
+Q: Why ORBD started first?
+
+Answer:
+
+ORBD provides Naming Service used by CORBA objects for registration and lookup.
+
+IF PORT ALREADY IN USE ERROR COMES
+
+Example:
+
+Address already in use
+
+Means:
+
+Another ORBD already running.
+
+Solution:
+Either:
+
+Close old ORBD
+OR
+Use different port:
+orbd -ORBInitialPort 1060
+
+Then update BOTH:
+
+Client
+Server
+"-ORBInitialPort", "1060"
+IF CONNECTION ERROR COMES
+
+Example:
+
+COMM_FAILURE
+
+Possible reasons:
+
+Problem	Solution
+ORBD not running	Start ORBD
+Server not running	Start server
+Wrong port	Match ports
+Firewall issue	Allow Java
+VERY IMPORTANT THING
+
+Run order MUST be:
+
+1. ORBD
+2. Server
+3. Client
+
+Otherwise program fails.
+
+SIMPLE MEMORY TRICK
+First directory service,
+then server,
+then client
+WHAT EXAMINER MAY ASK HERE
+Q: Why three terminals?
+
+Answer:
+
+One for Naming Service
+One for Server
+One for Client
+Q: Why ORBD should run continuously?
+
+Answer:
+
+Because Naming Service must stay active for object lookup.
+
+Q: What if server closes?
+
+Answer:
+
+Client cannot access remote object.
+
+Q: Can client and server run on same machine?
+
+Answer:
+
+Yes, using localhost.
+
+Q: Why localhost used?
+
+Answer:
+
+Because client and server are running on same system.
+I have used eclipse ,Now explain is above assignment along with their code ,explain functions used .working of code,explain each line of code why this line ,what it does .Provide what commands used to run each assignment .                            package rmi;
+
+import CalcApp.*;
+import org.omg.CosNaming.*;
+import org.omg.CORBA.*;
+
+import java.util.Scanner;
+
+public class CalculatorClient {
+
+    public static void main(String args[]) {
+
+        try {
+
+        	String[] orbArgs = {
+        		    "-ORBInitialPort", "1050",
+        		    "-ORBInitialHost", "localhost"
+        		};
+
+        		ORB orb = ORB.init(orbArgs, null);
+
+            org.omg.CORBA.Object objRef =
+                    orb.resolve_initial_references("NameService");
+
+            NamingContextExt ncRef =
+                    NamingContextExtHelper.narrow(objRef);
+
+            Calculator calc =
+                    CalculatorHelper.narrow(ncRef.resolve_str("Calculator"));
+
+            Scanner sc = new Scanner(System.in);
+
+            System.out.print("Enter first number: ");
+            int a = sc.nextInt();
+
+            System.out.print("Enter second number: ");
+            int b = sc.nextInt();
+
+            System.out.println("Addition = " + calc.add(a, b));
+            System.out.println("Subtraction = " + calc.subtract(a, b));
+            System.out.println("Multiplication = " + calc.multiply(a, b));
+            System.out.println("Division = " + calc.divide(a, b));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}                                                                                                                                     package rmi;
+
+import CalcApp.CalculatorPOA;
+
+public class CalculatorImpl extends CalculatorPOA {
+
+    public int add(int a, int b) {
+        return a + b;
+    }
+
+    public int subtract(int a, int b) {
+        return a - b;
+    }
+
+    public int multiply(int a, int b) {
+        return a * b;
+    }
+
+    public float divide(float a, float b) {
+
+        if (b == 0)
+            return 0;
+
+        return a / b;
+    }
+}                                                                                                                                              package rmi;
+
+import CalcApp.*;
+import org.omg.CosNaming.*;
+import org.omg.CORBA.*;
+import org.omg.PortableServer.*;
+
+public class CalculatorServer {
+
+    public static void main(String args[]) {
+
+        try {
+
+        	String[] orbArgs = {
+        		    "-ORBInitialPort", "1050",
+        		    "-ORBInitialHost", "localhost"
+        		};
+
+        		ORB orb = ORB.init(orbArgs, null);
+
+            POA rootpoa = POAHelper.narrow(
+                    orb.resolve_initial_references("RootPOA"));
+
+            rootpoa.the_POAManager().activate();
+
+            CalculatorImpl calcImpl = new CalculatorImpl();
+
+            org.omg.CORBA.Object ref =
+                    rootpoa.servant_to_reference(calcImpl);
+
+            Calculator href = CalculatorHelper.narrow(ref);
+
+            org.omg.CORBA.Object objRef =
+                    orb.resolve_initial_references("NameService");
+
+            NamingContextExt ncRef =
+                    NamingContextExtHelper.narrow(objRef);
+
+            NameComponent path[] = ncRef.to_name("Calculator");
+
+            ncRef.rebind(path, href);
+
+            System.out.println("Calculator Server ready...");
+
+            orb.run();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}                                                                                                                                      ASSIGNMENT NO. 3
+
+Title: Common Object Request Broker Architecture (CORBA)
+Aim: To develop any distributed application with CORBA program using JAVA IDL.
+Objective:
+1. To understand the basics steps for implementation of CORBA.
+2. To develop any distributed application using CORBA to demonstrate object brokering.
+Tools / Environment:
+Java Programming Environment, JDK 1.8
+
+Related Theory:
+Common Object Request Broker Architecture (CORBA):
+CORBA is an acronym for Common Object Request Broker Architecture. It is an open source,
+vendor-independent architecture and infrastructure developed by the Object Management
+Group (OMG) to integrate enterprise applications across a distributed network. CORBA
+specifications provide guidelines for such integration applications, based on the way they want to
+interact, irrespective of the technology; hence, all kinds of technologies can implement these
+standards using their own technical implementations.
+
+When two applications/systems in a distributed environment interact with each other, there are
+quite a few unknowns between those applications/systems, including the technology they are
+developed in (such as Java/ PHP/ .NET), the base operating system they are running on (such as
+Windows/Linux), or system configuration (such as memory allocation). They communicate
+mostly with the help of each other's network address or through a naming service. Due to
+this, these applications end up with quite a few issues in integration, including content (message)
+mapping mismatches.
+An application developed based on CORBA standards with standard Internet Inter-ORB
+Protocol (IIOP), irrespective of the vendor that develops it, should be able to smoothly integrate
+and operate with another application developed based on CORBA standards through the same or
+different vendor.
+Except legacy applications, most of the applications follow common standards when it comes to
+object modeling, for example. All applications related to, say, "HR&Benefits" maintain an object
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 15
+model with details of the organization, employees with demographic information, benefits,
+payroll, and deductions. They are only different in the way they handle the details, based on the
+country and region they are operating for. For each object type, similar to the HR&Benefits
+systems, we can define an interface using the Interface Definition Language (OMG IDL).
+The contract between these applications is defined in terms of an interface for the server objects
+that the clients can call. This IDL interface is used by each client to indicate when they should
+call any particular method to marshal (read and send the arguments).
+The target object is going to use the same interface definition when it receives the request from
+the client to unmarshal (read the arguments) in order to execute the method that was requested by
+the client operation. Again, during response handling, the interface definition is helpful to
+marshal (send from the server) and unmarshal (receive and read the response) arguments on the
+client side once received.
+The IDL interface is a design concept that works with multiple programming languages
+including C, C++, Java, Ruby, Python, and IDLscript. This is close to writing a program to an
+interface, a concept we have been discussing that most recent programming languages and
+frameworks, such as Spring. The interface has to be defined clearly for each object. The systems
+encapsulate the actual implementation along with their respective data handling and processing,
+and only the methods are available to the rest of the world through the interface. Hence, the
+clients are forced to develop their invocation logic for the IDL interface exposed by the
+application they want to connect to with the method parameters (input and output) advised by the
+interface operation.
+The following diagram shows a single-process ORB CORBA architecture with the IDL
+configured as client stubs with object skeletons, The objects are written (on the right) and a client
+for it (on the left), as represented in the diagram. The client and server use stubs and skeletons as
+proxies, respectively. The IDL interface follows a strict definition, and even though the client
+and server are implemented in different technologies, they should integrate smoothly with the
+interface definition strictly implemented.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 16
+In CORBA, each object instance acquires an object reference for itself with the electronic token
+identifier. Client invocations are going to use these object references that have the ability to
+figure out which ORB instance they are supposed to interact with. The stub and skeleton
+represent the client and server, respectively, to their counterparts. They help establish this
+communication through ORB and pass the arguments to the right method and its instance during
+the invocation.
+
+Inter-ORB communication
+The following diagram shows how remote invocation works for inter-ORB communication. It
+shows that the clients that interacted have created IDL Stub and IDL Skeleton based on Object
+Request Broker and communicated through IIOP Protocol.
+
+To invoke the remote object instance, the client can get its object reference using a naming
+service. Replacing the object reference with the remote object reference, the client can make the
+invocation of the remote method with the same syntax as the local object method invocation.
+ORB keeps the responsibility of recognizing the remote object reference based on the client
+object invocation through a naming service and routes it accordingly.
+
+Java Support for CORBA
+CORBA complements the JavaTM platform by providing a distributed object framework, services
+to support that framework, and interoperability with other languages. The Java platform
+complements CORBA by providing a portable, highly productive implementation environment,
+and a very robust platform. By combining the Java platform with CORBA and other key
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 17
+enterprise technologies, the Java Platform is the ultimate platform for distributed technology
+solutions.
+CORBA standards provide the proven, interoperable infrastructure to the Java platform. IIOP
+(Internet Inter-ORB Protocol) manages the communication between the object components that
+power the system. The Java platform provides a portable object infrastructure that works on
+every major operating system. CORBA provides the network transparency, Java provides the
+implementation transparency. An Object Request Broker (ORB) is part of the Java Platform.
+The ORB is a runtime component that can be used for distributed computing using IIOP
+communication. Java IDL is a Java API for interoperability and integration with CORBA.
+Java IDL included both a Java-based ORB, which supported IIOP, and the IDL-to-Java
+compiler, for generating client-side stubs and server-side code skeletons. J2SE v.1.4 includes an
+Object Request Broker Daemon (ORBD), which is used to enable clients to transparently
+locate and invoke persistent objects on servers in the CORBA environment.
+When using the IDL programming model, the interface is everything! It defines the points of
+entry that can be called from a remote process, such as the types of arguments the called
+procedure will accept, or the value/output parameter of information returned. Using IDL, the
+programmer can make the entry points and data types that pass between communicating
+processes act like a standard language.
+CORBA is a language-neutral system in which the argument values or return values are limited
+to what can be represented in the involved implementation languages. In CORBA, object
+orientation is limited only to objects that can be passed by reference (the object code itself cannot
+be passed from machine-to-machine) or are predefined in the overall framework. Passed and
+returned types must be those declared in the interface.
+With RMI, the interface and the implementation language are described in the same language, so
+you don't have to worry about mapping from one to the other. Language-level objects (the code
+itself) can be passed from one process to the next. Values can be returned by their actual type,
+not the declared type. Or, you can compile the interfaces to generate IIOP stubs and skeletons
+which allow your objects to be accessible from other CORBA-compliant languages.
+
+The IDL Programming Model:
+The IDL programming model, known as JavaTM IDL, consists of both the Java CORBA ORB
+and the idlj compiler that maps the IDL to Java bindings that use the Java CORBA ORB, as well
+as a set of APIs, which can be explored by selecting the org.omg prefix from the Package section
+of the API index.
+Java IDL adds CORBA (Common Object Request Broker Architecture) capability to the Java
+platform, providing standards-based interoperability and connectivity. Runtime components
+include a Java ORB for distributed computing using IIOP communication.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 18
+To use the IDL programming model, define remote interfaces using OMG Interface Definition
+Language (IDL), then compile the interfaces using idlj compiler. When you run the idlj compiler
+over your interface definition file, it generates the Java version of the interface, as well as the
+class code files for the stubs and skeletons that enable applications to hook into the ORB.
+Portable Object Adapter (POA) : An object adapter is the mechanism that connects a request
+using an object reference with the proper code to service that request. The Portable Object
+Adapter, or POA, is a particular type of object adapter that is defined by the CORBA
+specification. The POA is designed to meet the following goals:
+Allow programmers to construct object implementations that are portable between different
+ORB products.
+Provide support for objects with persistent identities.
+
+Designing the solution:
+Here the design of how to create a complete CORBA (Common Object Request Broker
+Architecture) application using IDL (Interface Definition Language) to define interfaces and
+Java IDL compiler to generate stubs and skeletons. You can also create CORBA application by
+defining the interfaces in the Java programming language.
+The server-side implementation generated by the idlj compiler is the Portable Servant
+Inheritance Model, also known as the POA(Portable Object Adapter) model. This document
+presents a sample application created using the default behavior of the idlj compiler, which uses
+a POA server-side model.
+
+1. Creating CORBA Objects using Java IDL:
+1.1. In order to distribute a Java object over the network using CORBA, one has to define it's
+own CORBA-enabled interface and it implementation. This involves doing the following:
+Writing an interface in the CORBA Interface Definition Language
+Generating a Java base interface, plus a Java stub and skeleton class, using an IDL-to-Java
+compiler
+Writing a server-side implementation of the Java interface in Java
+
+Interfaces in IDL are declared much like interfaces in Java.
+1.2. Modules
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 19
+Modules are declared in IDL using the module keyword, followed by a name for the module and
+an opening brace that starts the module scope. Everything defined within the scope of this
+module (interfaces, constants, other modules) falls within the module and is referenced in other
+IDL modules using the syntax modulename::x. e.g.
+// IDL
+module jen {
+module corba {
+interface NeatExample ...
+};
+};
+
+1.3. Interfaces
+The declaration of an interface includes an interface header and an interface body. The header
+specifies the name of the interface and the interfaces it inherits from (if any). Here is an IDL
+interface header:
+
+interface PrintServer : Server { ...
+This header starts the declaration of an interface called PrintServer that inherits all the methods
+and data members from the Server interface.
+
+1.4 Data members and methods
+The interface body declares all the data members (or attributes) and methods of an interface.
+Data members are declared using the attribute keyword. At a minimum, the declaration includes
+a name and a type.
+
+readonly attribute string myString;
+The method can be declared by specifying its name, return type, and parameters, at a minimum.
+string parseString(in string buffer);
+This declares a method called parseString() that accepts a single string argument and returns a
+string value.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 20
+1.5 A complete IDL example
+Now let's tie all these basic elements together. Here's a complete IDL example that declares
+a module within another module, which itself contains several interfaces:
+
+module OS {
+module services {
+interface Server {
+readonly attribute string serverName;
+boolean init(in string sName);
+};
+
+interface Printable {
+boolean print(in string header);
+};
+
+interface PrintServer : Server {
+boolean printThis(in Printable p);
+};
+};
+};
+The first interface, Server, has a single read-only string attribute and an init() method that accepts
+a string and returns a boolean. The Printable interface has a single print()method that accepts a
+string header. Finally, the PrintServer interface extends the Server interface and adds a
+printThis() method that accepts a Printable object and returns a boolean. In all cases, we've
+declared the method arguments as input-only (i.e., pass-by-value), using the in keyword.
+2. Turning IDL Into Java
+Once the remote interfaces in IDL are described, you need to generate Java classes that act
+as a starting point for implementing those remote interfaces in Java using an IDL-to-Java
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 21
+compiler. Every standard IDL-to-Java compiler generates the following 3 Java classes from an
+IDL interface:
+
+A Java interface with the same name as the IDL interface. This can act as the basis for a Java
+implementation of the interface (but you have to write it, since IDL doesn't provide any
+details about method implementations).
+A holder class whose name is the name of the IDL interface with "Holder" appended to it
+(e.g., ServerHolder). This class is used when objects with this interface are used as out or
+inout arguments in remote CORBA methods. Instead of being passed directly into the remote
+method, the object is wrapped with its holder before being passed. When a remote method
+has parameters that are declared as out or inout, the method has to be able to update the
+argument it is passed and return the updated value. The only way to guarantee this, even for
+primitive Java data types, is to force out and inout arguments to be wrapped in Java holder
+classes, which are filled with the output value of the argument when the method returns.
+The idltoj tool generate 2 other classes:
+A client stub class, called _interface-nameStub, that acts as a client-side implementation of
+the interface and knows how to convert method requests into ORB requests that are
+forwarded to the actual remote object. The stub class for an interface named Server is called
+_ServerStub.
+
+A server skeleton class, called _interface-nameImplBase, that is a base class for a server-
+side implementation of the interface. The base class can accept requests for the object from
+
+the ORB and channel return values back through the ORB to the remote client. The skeleton
+class for an interface named Server is called _ServerImplBase.
+So, in addition to generating a Java mapping of the IDL interface and some helper classes for the
+Java interface, the idltoj compiler also creates subclasses that act as an interface between a
+CORBA client and the ORB and between the server-side implementation and the ORB.
+This creates the five Java classes: a Java version of the interface, a helper class, a holder
+class, a client stub, and a server skeleton.
+
+Conclusion:
+CORBA provides the network transparency, Java provides the implementation transparency.
+CORBA complements the JavaTM platform by providing a distributed object framework, services
+to support that framework, and interoperability with other languages. The Java platform
+complements CORBA by providing a portable, highly productive implementation environment.
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 22
+The combination of Java and CORBA allows you to build more scalable and more capable
+applications than can be built using the JDK alone.
+Outcome:
+1. Students understand architecture and basics steps for implementation of CORBA
+2. Students develop distributed application using CORBA to demonstrate object brokering
+for string and arithmetic operations.
+
+FAQ:
+1. What is CORBA?
+2. How CORBA works?
+3. Does it synchronous/Asynchronous application?
+4. What is ORB?
+5. What is IDL interface?
+6. What is Object Request Broker Daemon (ORBD).
+7. What is middleware.
+8. List the examples of middleware.
+9. List the use of middleware.
+10. List the applications of CORBA.                                                                                                         
+CORBA Assignment Explanation (JAVA IDL using Eclipse)
+
+Your assignment is a distributed calculator application using CORBA.
+
+In this program:
+
+Server provides calculator services.
+Client requests operations like addition, subtraction etc.
+ORB (Object Request Broker) acts like a mediator between client and server.
+IDL defines remote methods.
+Project Structure Explanation
+
+From your Eclipse screenshot:
+
+Package: CalcApp
+
+These files are auto-generated by idlj compiler from Calculator.idl.
+
+File	Purpose
+Calculator.java	Interface of remote object
+_CalculatorStub.java	Client-side proxy
+CalculatorHelper.java	Helps in type conversion
+CalculatorHolder.java	Used for OUT/INOUT params
+CalculatorOperations.java	Contains method declarations
+CalculatorPOA.java	Server skeleton/base class
+Package: rmi
+
+These are manually written files.
+
+File	Purpose
+CalculatorImpl.java	Actual implementation
+CalculatorServer.java	Starts CORBA server
+CalculatorClient.java	Client program
+FLOW OF YOUR PROGRAM
+Step-by-Step Working
+
+Client → ORB → Naming Service → Server Object
+
+Detailed Flow
+Server starts
+ORB initializes
+Server registers object with Naming Service
+Client contacts Naming Service
+Client gets object reference
+Client calls remote methods
+ORB sends request to server
+Server executes method
+Result returns to client
+IMPORTANT CORBA TERMS
+1. ORB (Object Request Broker)
+
+Middleware between client and server.
+
+It:
+
+Finds remote objects
+Sends requests
+Returns results
+
+Example:
+Like a post office between sender and receiver.
+
+2. IDL (Interface Definition Language)
+
+Defines remote methods.
+
+Example:
+
+interface Calculator {
+    long add(in long a, in long b);
+};
+
+It tells:
+
+Which methods exist
+Parameters
+Return types
+3. Stub
+
+Client-side proxy object.
+
+Client thinks it is calling local method, but stub converts request into network call.
+
+4. Skeleton / POA
+
+Server-side handler.
+
+Receives request from ORB and calls actual implementation.
+
+EXPLAINING YOUR CODE LINE BY LINE
+1. CalculatorImpl.java
+package rmi;
+
+Defines package name.
+
+import CalcApp.CalculatorPOA;
+
+Imports generated CORBA skeleton class.
+
+CalculatorPOA is abstract base class generated from IDL.
+
+Your class must extend it.
+
+public class CalculatorImpl extends CalculatorPOA {
+
+Inheritance used here.
+
+Your class becomes CORBA servant object.
+
+This class now provides implementation of remote methods.
+
+ADD METHOD
+public int add(int a, int b) {
+    return a + b;
+}
+Receives two integers
+Returns addition
+SUBTRACT METHOD
+public int subtract(int a, int b) {
+    return a - b;
+}
+
+Returns subtraction.
+
+MULTIPLY METHOD
+public int multiply(int a, int b) {
+    return a * b;
+}
+
+Returns multiplication.
+
+DIVIDE METHOD
+public float divide(float a, float b) {
+
+Uses float because division may give decimal result.
+
+if (b == 0)
+    return 0;
+
+Checks divide-by-zero condition.
+
+Prevents runtime error.
+
+return a / b;
+
+Returns division result.
+
+OOP CONCEPTS USED HERE
+Concept	Where Used
+Inheritance	extends CalculatorPOA
+Polymorphism	Overridden remote methods
+Abstraction	IDL interface
+Encapsulation	Methods inside class
+2. CalculatorServer.java
+
+This is the most important file.
+
+It:
+
+Starts ORB
+Creates servant object
+Registers object in naming service
+package rmi;
+
+Package declaration.
+
+import CalcApp.*;
+
+Imports generated CORBA classes.
+
+import org.omg.CosNaming.*;
+import org.omg.CORBA.*;
+import org.omg.PortableServer.*;
+
+Imports CORBA libraries.
+
+Package	Purpose
+CORBA	ORB related
+CosNaming	Naming service
+PortableServer	POA
+public class CalculatorServer {
+
+Server class.
+
+public static void main(String args[]) {
+
+Program execution starts here.
+
+TRY BLOCK
+try {
+
+Used for exception handling.
+
+ORB INITIALIZATION
+String[] orbArgs = {
+    "-ORBInitialPort", "1050",
+    "-ORBInitialHost", "localhost"
+};
+
+Specifies:
+
+Hostname
+Port number
+
+1050 = default CORBA naming service port.
+
+localhost = same machine.
+
+ORB orb = ORB.init(orbArgs, null);
+
+Creates ORB object.
+
+ORB starts communication system.
+
+GET ROOT POA
+POA rootpoa = POAHelper.narrow(
+        orb.resolve_initial_references("RootPOA"));
+
+Gets reference to Root Portable Object Adapter.
+
+POA manages servant objects.
+
+rootpoa.the_POAManager().activate();
+
+Activates POA manager.
+
+Now server can accept client requests.
+
+CREATE SERVANT OBJECT
+CalculatorImpl calcImpl = new CalculatorImpl();
+
+Creates actual calculator object.
+
+CONVERT OBJECT TO CORBA REFERENCE
+org.omg.CORBA.Object ref =
+        rootpoa.servant_to_reference(calcImpl);
+
+Registers servant object with ORB.
+
+Returns CORBA object reference.
+
+NARROWING
+Calculator href = CalculatorHelper.narrow(ref);
+
+Converts generic CORBA object into Calculator type.
+
+Called narrowing.
+
+ACCESS NAMING SERVICE
+org.omg.CORBA.Object objRef =
+        orb.resolve_initial_references("NameService");
+
+Gets Naming Service reference.
+
+Naming Service works like directory.
+
+NamingContextExt ncRef =
+        NamingContextExtHelper.narrow(objRef);
+
+Converts generic object into NamingContextExt type.
+
+CREATE NAME
+NameComponent path[] = ncRef.to_name("Calculator");
+
+Creates name entry.
+
+Server object registered with name "Calculator".
+
+BIND OBJECT
+ncRef.rebind(path, href);
+
+Registers calculator object with naming service.
+
+Client can now find it using name "Calculator".
+
+System.out.println("Calculator Server ready...");
+
+Displays server started message.
+
+KEEP SERVER RUNNING
+orb.run();
+
+ORB continuously waits for client requests.
+
+Without this line, server exits immediately.
+
+VERY IMPORTANT line.
+
+EXCEPTION HANDLING
+} catch (Exception e) {
+    e.printStackTrace();
+}
+
+Prints errors.
+
+3. CalculatorClient.java
+
+This file accesses remote object.
+
+package rmi;
+
+Package declaration.
+
+import CalcApp.*;
+import org.omg.CosNaming.*;
+import org.omg.CORBA.*;
+
+Imports generated and CORBA classes.
+
+import java.util.Scanner;
+
+Used for user input.
+
+public class CalculatorClient {
+
+Client class.
+
+public static void main(String args[]) {
+
+Execution starts here.
+
+ORB INITIALIZATION
+String[] orbArgs = {
+    "-ORBInitialPort", "1050",
+    "-ORBInitialHost", "localhost"
+};
+
+Same server port/host needed.
+
+ORB orb = ORB.init(orbArgs, null);
+
+Initializes client ORB.
+
+GET NAMING SERVICE
+org.omg.CORBA.Object objRef =
+        orb.resolve_initial_references("NameService");
+
+Gets naming service reference.
+
+NamingContextExt ncRef =
+        NamingContextExtHelper.narrow(objRef);
+
+Type conversion.
+
+FIND REMOTE OBJECT
+Calculator calc =
+        CalculatorHelper.narrow(ncRef.resolve_str("Calculator"));
+
+Most important line in client.
+
+What happens:
+
+Client searches object named "Calculator"
+Naming service returns object reference
+Narrow converts to Calculator type
+USER INPUT
+Scanner sc = new Scanner(System.in);
+
+Scanner object for keyboard input.
+
+System.out.print("Enter first number: ");
+int a = sc.nextInt();
+
+Reads first number.
+
+System.out.print("Enter second number: ");
+int b = sc.nextInt();
+
+Reads second number.
+
+REMOTE METHOD CALLS
+System.out.println("Addition = " + calc.add(a, b));
+
+This is NOT local method call.
+
+Actually:
+
+Stub sends request to ORB
+ORB sends to server
+Server executes method
+Result comes back
+
+Same for:
+
+calc.subtract(a, b)
+calc.multiply(a, b)
+calc.divide(a, b)
+IMPORTANT GENERATED FILES EXPLANATION
+CalculatorPOA.java
+
+Server skeleton class.
+
+Used to:
+
+Receive client requests
+Call correct methods
+_CalculatorStub.java
+
+Client proxy class.
+
+Pretends remote object is local.
+
+Handles:
+
+Marshaling
+Network communication
+CalculatorHelper.java
+
+Contains helper methods like:
+
+narrow()
+
+Used for typecasting CORBA objects.
+
+COMMANDS TO RUN CORBA PROGRAM
+STEP 1: Compile IDL
+idlj -fall Calculator.idl
+
+Generates all CalcApp files.
+
+STEP 2: Compile Java Files
+javac CalcApp/*.java rmi/*.java
+
+Compiles all Java programs.
+
+STEP 3: Start ORBD
+
+VERY IMPORTANT.
+
+orbd -ORBInitialPort 1050
+
+Starts CORBA naming service.
+
+Keep this terminal running.
+
+STEP 4: Run Server
+
+Open new terminal:
+
+java rmi.CalculatorServer
+
+Output:
+
+Calculator Server ready...
+STEP 5: Run Client
+
+Open another terminal:
+
+java rmi.CalculatorClient
+SAMPLE OUTPUT
+Client Side
+Enter first number: 10
+Enter second number: 5
+
+Addition = 15
+Subtraction = 5
+Multiplication = 50
+Division = 2.0
+WHY EACH FILE IS NEEDED
+File	Why Needed
+IDL File	Defines remote interface
+Stub	Client-side communication
+Skeleton/POA	Server-side communication
+ORBD	Naming service
+ORB	Middleware
+Server	Provides service
+Client	Uses service
+MARSHALING & UNMARSHALING
+Marshaling
+
+Converting method parameters into network format.
+
+Done by:
+
+Stub
+ORB
+Unmarshaling
+
+Converting received network data back into objects.
+
+Done by:
+
+Skeleton/POA
+EXAMINER QUESTIONS + ANSWERS
+What is CORBA?
+
+Common Object Request Broker Architecture is middleware used for communication between distributed objects written in different languages.
+
+What is ORB?
+
+Object Request Broker.
+
+Acts as mediator between client and server objects.
+
+Why use IDL?
+
+IDL provides language-independent interface definition.
+
+Difference between RMI and CORBA?
+RMI	CORBA
+Java only	Multi-language
+Simpler	More complex
+Uses JRMP	Uses IIOP
+What is Naming Service?
+
+Directory service storing object references.
+
+Why use POA?
+
+POA manages CORBA servant objects.
+
+What is Stub?
+
+Client-side proxy object.
+
+What is Skeleton?
+
+Server-side request handler.
+
+Why narrow() is used?
+
+Converts generic CORBA object into specific type.
+
+Why orb.run() is needed?
+
+Keeps server alive for client requests.
+
+What protocol does CORBA use?
+
+IIOP (Internet Inter-ORB Protocol)
+
+VERY IMPORTANT THEORY POINT
+
+Your assignment demonstrates:
+
+Distributed Computing
+
+Because:
+
+Client and server communicate remotely.
+Middleware
+
+Because:
+
+ORB acts between them.
+Object Brokering
+
+Because:
+
+ORB locates remote objects automatically.
+SHORT CONCLUSION
+
+This CORBA calculator application demonstrates:
+
+Remote method invocation
+Client-server architecture
+ORB communication
+Naming service usage
+IDL-based distributed object programming using Java CORBA.
+explain as if I dont know anything & 
+what more questions will examiner asksas
+CORBA Explained From Absolute Beginner Level
+
+Imagine this situation:
+
+You are using one computer and calculator is running on another computer.
+
+You type:
+
+10 + 5
+
+But actual calculation happens on another machine.
+
+This is called:
+
+Distributed System
+
+Because:
+
+Client and server are different
+Work is distributed over network
+REAL LIFE EXAMPLE
+
+Suppose:
+
+You = Customer
+Waiter = ORB
+Kitchen = Server
+
+You tell waiter:
+
+Give me pizza
+
+Waiter takes request to kitchen.
+
+Kitchen prepares pizza.
+
+Waiter brings result back.
+
+Here:
+
+Real Life	CORBA
+Customer	Client
+Waiter	ORB
+Kitchen	Server
+Menu Card	IDL
+WHAT IS CORBA?
+
+Common Object Request Broker Architecture is a technology used to make programs communicate over network.
+
+It allows:
+
+Java ↔ Java
+Java ↔ C++
+Java ↔ Python
+
+communication.
+
+SIMPLE DEFINITION FOR EXAM
+
+CORBA is middleware that allows distributed applications to communicate with each other using ORB and IDL.
+
+WHAT IS MIDDLEWARE?
+
+Middleware means:
+
+Software between client and server.
+
+Example:
+
+ORB in CORBA
+JVM in Java
+Web server in websites
+WHAT IS ORB?
+
+ORB = Object Request Broker
+
+MOST IMPORTANT.
+
+ORB works like a middleman.
+
+It:
+
+Finds remote object
+Sends request
+Receives result
+SIMPLE FLOW
+Client → ORB → Server
+
+Client never directly talks to server.
+
+ORB handles everything.
+
+WHAT IS IDL?
+
+IDL = Interface Definition Language
+
+It defines:
+
+Which methods are available
+Inputs
+Outputs
+
+Example:
+
+interface Calculator {
+   int add(int a, int b);
+}
+
+Means:
+
+Calculator has add method
+Takes 2 numbers
+Returns integer
+WHY IDL IS USED?
+
+Because different languages understand different syntax.
+
+IDL provides COMMON LANGUAGE.
+
+WHAT HAPPENS IN YOUR PROGRAM?
+STEP 1 — SERVER STARTS
+
+Your server program starts.
+
+CalculatorServer.java
+
+It creates calculator object.
+
+STEP 2 — SERVER REGISTERS NAME
+
+Server says:
+
+My calculator object name is "Calculator"
+
+This gets stored in Naming Service.
+
+Like mobile contact saving.
+
+STEP 3 — CLIENT SEARCHES OBJECT
+
+Client says:
+
+Give me object named Calculator
+
+Naming service returns object reference.
+
+STEP 4 — CLIENT CALLS METHOD
+
+Client calls:
+
+calc.add(10,5)
+
+Looks local.
+
+BUT actually:
+
+Request goes through network
+Server executes
+Result comes back
+SIMPLE ARCHITECTURE
+Client
+   ↓
+Stub
+   ↓
+ORB
+   ↓
+Network
+   ↓
+ORB
+   ↓
+Skeleton/POA
+   ↓
+Server Object
+WHAT IS STUB?
+
+Stub is client-side helper.
+
+Client thinks:
+
+I am calling local method
+
+But stub:
+
+Converts request into network message
+Sends to ORB
+WHAT IS SKELETON / POA?
+
+Server-side helper.
+
+It:
+
+Receives request
+Calls correct method
+Sends result back
+VERY SIMPLE EXPLANATION OF YOUR FILES
+1. Calculator.idl
+
+Defines remote methods.
+
+Like agreement/contract.
+
+2. CalculatorImpl.java
+
+Actual calculator logic.
+
+Contains:
+
+add()
+subtract()
+multiply()
+divide()
+3. CalculatorServer.java
+
+Starts server.
+
+Registers object.
+
+Waits for client.
+
+4. CalculatorClient.java
+
+Takes user input.
+
+Calls remote methods.
+
+Displays output.
+
+WHAT DOES THIS LINE MEAN?
+extends CalculatorPOA
+
+Means:
+
+My class inherits CORBA remote object properties.
+
+This enables remote communication.
+
+WHY CalculatorPOA USED?
+
+POA = Portable Object Adapter
+
+It connects:
+
+ORB ↔ Actual Java Object
+
+Without POA:
+
+ORB cannot access your object.
+WHAT DOES narrow() DO?
+CalculatorHelper.narrow(ref);
+
+Converts generic CORBA object into Calculator type.
+
+Like:
+
+Object → Calculator
+WHY orb.run() IMPORTANT?
+orb.run();
+
+Keeps server alive.
+
+Without it:
+
+Server immediately stops.
+WHAT IS NAMING SERVICE?
+
+Like phone contact list.
+
+Stores:
+
+Name → Object Reference
+
+Client searches object using name.
+
+WHAT IS ORBD?
+
+ORBD = Object Request Broker Daemon
+
+It provides:
+
+Naming service
+Object registration
+
+Must start first.
+
+Command:
+
+orbd -ORBInitialPort 1050
+WHY PORT 1050?
+
+Port = communication endpoint.
+
+1050 is default CORBA naming service port.
+
+HOW CLIENT FINDS SERVER?
+
+Using:
+
+resolve_str("Calculator")
+
+It searches registered object named "Calculator".
+
+HOW REMOTE CALL HAPPENS?
+
+When client writes:
+
+calc.add(10,5)
+
+Actually:
+
+Client
+↓
+Stub
+↓
+ORB
+↓
+Network
+↓
+Server ORB
+↓
+POA
+↓
+CalculatorImpl.add()
+↓
+Result back
+WHAT IS IIOP?
+
+IIOP = Internet Inter ORB Protocol
+
+Protocol used by CORBA for communication.
+
+Like:
+
+HTTP for websites
+FTP for files
+IIOP for CORBA
+WHY CORBA CALLED LANGUAGE INDEPENDENT?
+
+Because:
+
+Client can be Java
+Server can be C++
+
+IDL acts as common interface.
+
+MOST IMPORTANT EXAM QUESTIONS
+1. What is CORBA?
+
+Answer:
+
+CORBA is middleware architecture used for communication between distributed objects.
+
+2. What is ORB?
+
+Answer:
+
+ORB is middleware that handles communication between client and server objects.
+
+3. What is IDL?
+
+Answer:
+
+IDL is Interface Definition Language used to define remote interfaces.
+
+4. What is middleware?
+
+Answer:
+
+Middleware is software between client and server which handles communication.
+
+Examples:
+
+CORBA
+RMI
+Web server
+5. What is distributed system?
+
+Answer:
+
+System where client and server run on different machines and communicate over network.
+
+6. What is Naming Service?
+
+Answer:
+
+Naming service stores object references using names.
+
+7. Why use narrow()?
+
+Answer:
+
+narrow() converts generic CORBA object into required object type.
+
+8. Why orb.run() used?
+
+Answer:
+
+orb.run() keeps server continuously running and waiting for requests.
+
+9. What is Stub?
+
+Answer:
+
+Stub is client-side proxy that converts local call into remote request.
+
+10. What is Skeleton?
+
+Answer:
+
+Skeleton receives request on server side and calls actual object methods.
+
+11. Difference between local and remote object?
+Local Object	Remote Object
+Same machine	Different machine
+Direct call	Network call
+Fast	Slower
+12. What is POA?
+
+Answer:
+
+POA manages CORBA servant objects and connects ORB with actual object.
+
+13. Why CalculatorImpl extends CalculatorPOA?
+
+Answer:
+
+To make class behave as CORBA servant object.
+
+14. What is servant object?
+
+Answer:
+
+Actual object that provides services to clients.
+
+In your code:
+
+CalculatorImpl
+
+is servant object.
+
+15. Why do we use Scanner?
+
+Answer:
+
+To take input from user.
+
+16. Why exception handling used?
+
+Answer:
+
+To handle runtime/network errors safely.
+
+17. What happens if ORBD not started?
+
+Answer:
+
+Naming service unavailable and client/server cannot communicate.
+
+18. What if server not running?
+
+Answer:
+
+Client cannot connect to remote object.
+
+19. Why client and server both initialize ORB?
+
+Answer:
+
+Both need ORB for communication.
+
+20. Difference between CORBA and RMI?
+RMI	CORBA
+Java only	Multi-language
+Simpler	Complex
+Uses JRMP	Uses IIOP
+HARD/DEADLY QUESTIONS EXAMINER MAY ASK
+Q: How does client know server location?
+
+Answer:
+
+Through Naming Service and ORB.
+
+Q: Is calc.add() local or remote?
+
+Answer:
+
+Remote method invocation.
+
+Q: Does client directly access server object?
+
+Answer:
+
+No. ORB and Stub handle communication.
+
+Q: Which files are auto-generated?
+
+Answer:
+
+Calculator.java
+CalculatorHelper.java
+CalculatorHolder.java
+CalculatorPOA.java
+_CalculatorStub.java
+
+Generated using:
+
+idlj -fall Calculator.idl
+Q: What is marshaling?
+
+Answer:
+
+Converting data into transferable format before sending over network.
+
+Q: What is unmarshaling?
+
+Answer:
+
+Converting received network data back into original form.
+
+Q: Why CORBA used in distributed systems?
+
+Answer:
+
+Because it provides platform-independent and language-independent communication.
+
+Q: What are advantages of CORBA?
+
+Answer:
+
+Platform independent
+Language independent
+Reusable distributed objects
+Scalability
+Q: Disadvantages of CORBA?
+
+Answer:
+
+Complex
+Heavy architecture
+Difficult debugging
+Older technology
+Q: Applications of CORBA?
+
+Answer:
+
+Banking systems
+Telecom
+Distributed enterprise systems
+Healthcare systems
+Embedded systems
+SHORT VIVA SUMMARY (VERY IMPORTANT)
+
+If examiner says:
+
+Explain your project in 1 minute.
+
+Say:
+
+This is a distributed calculator application developed using CORBA in Java. The client requests arithmetic operations from remote server object. CORBA ORB acts as middleware between client and server. IDL defines remote methods. Server registers object in Naming Service and client accesses it remotely using object reference. The communication occurs using IIOP protocol.
+Explanation of ALL Files Inside CalcApp Package
+
+These files are generated automatically from:
+
+Calculator.idl
+
+using command:
+
+idlj -fall Calculator.idl
+
+You DID NOT write these files manually.
+
+CORBA generated them automatically so:
+
+Client can communicate with server
+ORB can understand requests
+Remote methods can work
+VERY IMPORTANT IDEA
+
+In CORBA:
+
+Client ↔ Stub ↔ ORB ↔ Skeleton/POA ↔ Actual Object
+
+The CalcApp files help create this communication system.
+
+LIST OF FILES
+
+From your screenshot:
+
+File	Purpose
+Calculator.java	Remote interface
+CalculatorOperations.java	Method declarations
+CalculatorPOA.java	Server skeleton
+_CalculatorStub.java	Client proxy
+CalculatorHelper.java	Helper methods
+CalculatorHolder.java	Holder object
+HOW THESE FILES ARE CREATED
+
+Suppose your IDL file is:
+
+module CalcApp {
+
+    interface Calculator {
+
+        long add(in long a, in long b);
+        long subtract(in long a, in long b);
+        long multiply(in long a, in long b);
+        float divide(in float a, in float b);
+    };
+};
+
+CORBA compiler reads this.
+
+Then generates all Java communication files automatically.
+
+1. CalculatorOperations.java
+
+MOST BASIC FILE.
+
+WHAT IS INSIDE?
+
+Contains only method declarations.
+
+Something like:
+
+public interface CalculatorOperations {
+
+    int add(int a, int b);
+
+    int subtract(int a, int b);
+
+    int multiply(int a, int b);
+
+    float divide(float a, float b);
+}
+PURPOSE
+
+Defines:
+
+What methods exist
+Inputs
+Return types
+
+Like blueprint/design.
+
+WHY NEEDED?
+
+So both:
+
+Client
+Server
+
+know:
+
+Which methods are available.
+REAL LIFE EXAMPLE
+
+Like restaurant menu card.
+
+Menu tells:
+
+Which food available
+
+but NOT:
+
+how food cooked.
+USE IN YOUR CODE
+
+Your:
+
+CalculatorPOA
+
+internally uses these method declarations.
+
+EXAM QUESTION
+Q: What is CalculatorOperations.java?
+
+Answer:
+
+It contains method declarations generated from IDL.
+
+2. Calculator.java
+
+MOST IMPORTANT INTERFACE FILE.
+
+WHAT IS INSIDE?
+
+Something like:
+
+public interface Calculator
+extends CalculatorOperations,
+org.omg.CORBA.Object,
+org.omg.CORBA.portable.IDLEntity
+{
+}
+PURPOSE
+
+Represents CORBA remote object interface.
+
+WHY NEEDED?
+
+This becomes:
+
+Remote Object Type
+
+Client uses this type:
+
+Calculator calc
+WHAT DOES IT EXTEND?
+a) CalculatorOperations
+
+Gets all method declarations.
+
+b) org.omg.CORBA.Object
+
+Makes it CORBA remote object.
+
+c) IDLEntity
+
+Marks it as IDL-generated entity.
+
+USE IN YOUR CODE
+
+Used here:
+
+Calculator calc =
+CalculatorHelper.narrow(...);
+
+and:
+
+Calculator href =
+CalculatorHelper.narrow(ref);
+SIMPLE UNDERSTANDING
+
+This file says:
+
+This is a CORBA remote calculator object.
+
+EXAM QUESTION
+Q: Why Calculator.java needed?
+
+Answer:
+
+It acts as CORBA remote interface used by client and server.
+
+3. CalculatorPOA.java
+
+VERY VERY IMPORTANT.
+
+WHAT IS POA?
+
+POA = Portable Object Adapter
+
+This file acts like:
+
+Server Skeleton
+PURPOSE
+
+Connects:
+
+ORB ↔ Actual Java Object
+WHAT IS INSIDE?
+
+Contains:
+
+Request handling logic
+Method dispatching
+ORB communication code
+WHY NEEDED?
+
+When client sends request:
+
+calc.add(10,5)
+
+POA receives request and calls:
+
+CalculatorImpl.add()
+WITHOUT POA?
+
+ORB cannot communicate with your Java object.
+
+YOUR CODE USES IT HERE
+public class CalculatorImpl extends CalculatorPOA
+WHY EXTENDS CalculatorPOA?
+
+Because:
+
+CalculatorImpl becomes CORBA servant object.
+SIMPLE UNDERSTANDING
+
+POA acts like:
+
+Telephone operator
+
+It receives call and forwards to correct person.
+
+EXAM QUESTION
+Q: Why CalculatorImpl extends CalculatorPOA?
+
+Answer:
+
+To make it CORBA servant object capable of handling remote requests.
+
+4. _CalculatorStub.java
+
+VERY IMPORTANT CLIENT FILE.
+
+WHAT IS STUB?
+
+Client-side proxy object.
+
+PURPOSE
+
+Client thinks:
+
+calc.add(10,5)
+
+is local call.
+
+BUT actually:
+
+Stub converts call into network request
+Sends through ORB
+Gets result back
+STUB HANDLES
+Marshaling
+Network communication
+Receiving response
+WHAT IS MARSHALING?
+
+Converting:
+
+Java data → Network transferable format
+WHY NEEDED?
+
+Without stub:
+
+Client cannot communicate remotely.
+SIMPLE UNDERSTANDING
+
+Stub acts like:
+
+Courier boy
+
+It carries request to server.
+
+USE IN YOUR CODE
+
+Indirectly used here:
+
+Calculator calc =
+CalculatorHelper.narrow(...);
+
+Actually returned object internally becomes:
+
+_CalculatorStub
+EXAM QUESTION
+Q: What is _CalculatorStub.java?
+
+Answer:
+
+Client-side proxy class generated by CORBA for remote communication.
+
+5. CalculatorHelper.java
+
+VERY COMMONLY ASKED.
+
+PURPOSE
+
+Contains helper methods.
+
+Mostly:
+
+narrow()
+WHY narrow() NEEDED?
+
+ORB returns:
+
+org.omg.CORBA.Object
+
+Generic object.
+
+Need conversion into:
+
+Calculator
+
+specific type.
+
+USE IN YOUR CODE
+CalculatorHelper.narrow(ref)
+
+and:
+
+CalculatorHelper.narrow(
+ncRef.resolve_str("Calculator"))
+WHAT narrow() DOES?
+
+Converts:
+
+Generic CORBA object
+↓
+Specific Calculator object
+SIMPLE EXAMPLE
+
+Like typecasting:
+
+Object obj = new Student();
+
+Student s = (Student)obj;
+
+Similar concept.
+
+EXAM QUESTION
+Q: Why narrow() used?
+
+Answer:
+
+To convert generic CORBA object reference into specific Calculator type.
+
+6. CalculatorHolder.java
+
+LESS IMPORTANT but examiner may ask.
+
+PURPOSE
+
+Used for:
+
+OUT and INOUT parameters
+
+in CORBA.
+
+WHAT IS OUT PARAMETER?
+
+Method can return values through parameters.
+
+Like:
+
+void getData(out int x);
+
+Java normally cannot pass primitives by reference.
+
+So holder classes used.
+
+WHY NEEDED?
+
+Because Java passes primitives by value.
+
+Holder wraps values inside object.
+
+USE IN YOUR PROJECT?
+
+Probably NOT directly used because:
+
+your methods return directly.
+SIMPLE UNDERSTANDING
+
+Holder acts like:
+
+Box/container storing value
+EXAM QUESTION
+Q: Why Holder class used?
+
+Answer:
+
+Holder class is used for OUT and INOUT parameters in CORBA.
+
+COMPLETE RELATIONSHIP
+Calculator.idl
+        ↓
+Generated Files
+        ↓
+--------------------------------
+CalculatorOperations.java
+        ↓
+Calculator.java
+        ↓
+CalculatorPOA.java
+        ↓
+CalculatorImpl.java
+--------------------------------
+_CalculatorStub.java → Client Side
+CalculatorHelper.java → Type conversion
+CalculatorHolder.java → OUT params
+COMPLETE COMMUNICATION FLOW
+CLIENT SIDE
+
+CalculatorClient.java
+       ↓
+_CalculatorStub.java
+       ↓
+ORB
+================ NETWORK ================
+       ↓
+ORB
+       ↓
+CalculatorPOA.java
+       ↓
+CalculatorImpl.java
+MOST IMPORTANT FILES FOR VIVA
+File	Importance
+CalculatorPOA.java	VERY HIGH
+_CalculatorStub.java	VERY HIGH
+CalculatorHelper.java	HIGH
+Calculator.java	HIGH
+CalculatorOperations.java	MEDIUM
+CalculatorHolder.java	LOW
+MOST ASKED EXAM QUESTIONS
+Q1. Which files are auto-generated?
+
+Answer:
+
+Calculator.java
+CalculatorOperations.java
+CalculatorPOA.java
+_CalculatorStub.java
+CalculatorHelper.java
+CalculatorHolder.java
+Q2. Which file acts as client proxy?
+
+Answer:
+
+_CalculatorStub.java
+Q3. Which file acts as skeleton?
+
+Answer:
+
+CalculatorPOA.java
+Q4. Which file contains method declarations?
+
+Answer:
+
+CalculatorOperations.java
+Q5. Which file contains helper methods?
+
+Answer:
+
+CalculatorHelper.java
+Q6. Which file handles OUT parameters?
+
+Answer:
+
+CalculatorHolder.java
+Q7. Which file is extended by CalculatorImpl?
+
+Answer:
+
+CalculatorPOA.java
+Q8. Which generated file directly communicates with client?
+
+Answer:
+
+_CalculatorStub.java
+ONE LINE SUMMARY OF EACH FILE
+File	One Line
+Calculator.java	Remote CORBA interface
+CalculatorOperations.java	Method declarations
+CalculatorPOA.java	Server skeleton
+_CalculatorStub.java	Client proxy
+CalculatorHelper.java	Type conversion helper
+CalculatorHolder.java	Wrapper for OUT parameters

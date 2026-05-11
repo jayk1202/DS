@@ -1,0 +1,1168 @@
+import java.util.*;  public class TokenRing {      public static void main(String[] args)             throws InterruptedException {          Scanner sc = new Scanner(System.in);          System.out.print("Enter number of processes: ");          int n = sc.nextInt();          boolean[] request = new boolean[n];          // Input process requests         for (int i = 0; i < n; i++) {              System.out.print(                     "Does Process " + i +                             " want to enter CS? (1/0): ");              request[i] =                     sc.nextInt() == 1;         }          int token = 0;          System.out.println(                 "\n--- Token Ring Execution ---\n");          // One full cycle         for (int i = 0; i < n; i++) {              System.out.println(                     "Token at Process " +                             token);              if (request[token]) {                  System.out.println(                         "Process " + token +                                 " ENTERING Critical Section...");                  Thread.sleep(2000);                  System.out.println(                         "Process " + token +                                 " EXITING Critical Section\n");                  request[token] = false;             }              else {                  System.out.println(                         "Process " + token +                                 " does not need CS\n");             }              // Pass token             token = (token + 1) % n;              System.out.println(                     "Token passed to next process\n");              Thread.sleep(1000);         }          System.out.println(                 "\n--- End of Execution ---");          sc.close();     } }  Token Ring code Now explain is above assignment along with their code ,explain functions used .working of code,explain each line of code why this line ,what it does .Provide what commands used to run each assignment .
+
+Token Ring Algorithm in Java – Complete Explanation
+The given Java program simulates the Token Ring Mutual Exclusion Algorithm used in distributed systems.
+
+In this algorithm:
+
+A special object called a token circulates among processes.
+
+Only the process holding the token can enter the Critical Section (CS).
+
+This prevents multiple processes from accessing shared resources at the same time.
+
+Real-Life Analogy
+Imagine 5 students sharing one microphone.
+
+Only the student holding the microphone can speak.
+
+After speaking, the microphone is passed to the next student.
+
+Here:
+
+Microphone = Token
+
+Speaking = Critical Section
+
+Full Code
+import java.util.*;
+
+public class TokenRing {
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+
+        boolean[] request = new boolean[n];
+
+        // Input process requests
+        for (int i = 0; i < n; i++) {
+
+            System.out.print(
+                    "Does Process " + i +
+                            " want to enter CS? (1/0): ");
+
+            request[i] =
+                    sc.nextInt() == 1;
+        }
+
+        int token = 0;
+
+        System.out.println(
+                "\n--- Token Ring Execution ---\n");
+
+        // One full cycle
+        for (int i = 0; i < n; i++) {
+
+            System.out.println(
+                    "Token at Process " +
+                            token);
+
+            if (request[token]) {
+
+                System.out.println(
+                        "Process " + token +
+                                " ENTERING Critical Section...");
+
+                Thread.sleep(2000);
+
+                System.out.println(
+                        "Process " + token +
+                                " EXITING Critical Section\n");
+
+                request[token] = false;
+            }
+
+            else {
+
+                System.out.println(
+                        "Process " + token +
+                                " does not need CS\n");
+            }
+
+            // Pass token
+            token = (token + 1) % n;
+
+            System.out.println(
+                    "Token passed to next process\n");
+
+            Thread.sleep(1000);
+        }
+
+        System.out.println(
+                "\n--- End of Execution ---");
+
+        sc.close();
+    }
+}
+Step-by-Step Working
+Suppose:
+
+Number of processes = 4
+
+P0 → wants CS
+P1 → does not want CS
+P2 → wants CS
+P3 → wants CS
+Execution:
+
+Token At	Action
+P0	Enters CS
+P1	Skips
+P2	Enters CS
+P3	Enters CS
+Token moves in circular form:
+
+P0 → P1 → P2 → P3 → P0
+Line-by-Line Explanation
+1. Import Package
+import java.util.*;
+Why used?
+Imports utility classes from Java.
+
+What it provides?
+Scanner
+
+Arrays
+
+Collections etc.
+
+Here we mainly use:
+
+Scanner
+
+2. Class Declaration
+public class TokenRing
+Meaning
+Creates a class named TokenRing.
+
+Why public?
+So JVM can access it.
+
+3. Main Function
+public static void main(String[] args)
+Meaning
+Execution starts from main().
+
+Keywords
+Keyword	Meaning
+public	Accessible everywhere
+static	No object needed
+void	Returns nothing
+String[] args	Command-line arguments
+4. throws InterruptedException
+throws InterruptedException
+Why used?
+Because:
+
+Thread.sleep()
+can interrupt execution.
+
+Java forces us to handle this exception.
+
+5. Scanner Object
+Scanner sc = new Scanner(System.in);
+Purpose
+Takes input from keyboard.
+
+Components
+Part	Meaning
+Scanner	Class
+sc	Object name
+System.in	Keyboard input
+6. Input Number of Processes
+System.out.print("Enter number of processes: ");
+int n = sc.nextInt();
+What happens?
+User enters number of processes.
+
+Example:
+
+4
+Stored in variable n.
+
+7. Boolean Array
+boolean[] request = new boolean[n];
+Purpose
+Stores whether each process wants Critical Section.
+
+Example
+Process	Value
+P0	true
+P1	false
+P2	true
+8. Taking Requests
+for (int i = 0; i < n; i++)
+Why loop?
+To ask every process.
+
+Inside Loop
+System.out.print(
+    "Does Process " + i +
+    " want to enter CS? (1/0): ");
+Purpose
+Displays message.
+
+request[i] = sc.nextInt() == 1;
+Important Line
+If user enters:
+
+1 → true
+
+0 → false
+
+Example
+Input: 1
+Then:
+
+request[i] = true;
+9. Initial Token Position
+int token = 0;
+Meaning
+Token initially starts at Process 0.
+
+10. Display Header
+System.out.println(
+    "\n--- Token Ring Execution ---\n");
+\n
+Creates new line.
+
+11. Main Execution Loop
+for (int i = 0; i < n; i++)
+Purpose
+Makes token travel one full cycle.
+
+12. Current Token Holder
+System.out.println(
+    "Token at Process " + token);
+Example Output
+Token at Process 2
+13. Check Request
+if (request[token])
+Meaning
+Checks whether current process wants CS.
+
+14. Enter Critical Section
+System.out.println(
+    "Process " + token +
+    " ENTERING Critical Section...");
+Purpose
+Shows process entering CS.
+
+15. Delay
+Thread.sleep(2000);
+Purpose
+Pauses program for 2 seconds.
+
+Why?
+To simulate process execution.
+
+16. Exit CS
+System.out.println(
+    "Process " + token +
+    " EXITING Critical Section\n");
+Purpose
+Shows process leaving CS.
+
+17. Reset Request
+request[token] = false;
+Why?
+After using CS, process no longer needs it.
+
+18. Else Block
+else
+Runs if process doesn't need CS.
+
+System.out.println(
+    "Process " + token +
+    " does not need CS\n");
+19. Passing Token
+token = (token + 1) % n;
+Most Important Line
+Purpose
+Moves token to next process circularly.
+
+How it works
+Suppose:
+
+n = 4
+Current Token	Formula	Result
+0	(0+1)%4	1
+1	(1+1)%4	2
+2	(2+1)%4	3
+3	(3+1)%4	0
+So token moves in circle.
+
+20. Token Passed Message
+System.out.println(
+    "Token passed to next process\n");
+21. Another Delay
+Thread.sleep(1000);
+Waits 1 second
+Before next token transfer.
+
+22. End Message
+System.out.println(
+    "\n--- End of Execution ---");
+23. Close Scanner
+sc.close();
+Why?
+Releases system resources.
+
+Good programming practice.
+
+Functions Used
+Function	Purpose
+main()	Starting point
+nextInt()	Takes integer input
+println()	Prints output
+print()	Prints without newline
+sleep()	Delays execution
+close()	Closes scanner
+Important Concepts Used
+Concept	Purpose
+Array	Store requests
+Boolean	True/False
+Loop	Repeat execution
+If-Else	Decision making
+Modulus %	Circular movement
+Thread.sleep	Delay simulation
+Time Complexity
+Complexity
+O(n)
+Because token visits each process once.
+
+Advantages of Token Ring
+Advantage	Explanation
+No starvation	Every process gets token
+Fair scheduling	Circular order
+No deadlock	Single token
+Simple logic	Easy implementation
+Disadvantages
+Disadvantage	Explanation
+Token loss problem	If token lost, system stops
+Slow for large networks	Token travels sequentially
+Single point issue	Token corruption possible
+Sample Input
+Enter number of processes: 4
+
+Does Process 0 want to enter CS? 1
+Does Process 1 want to enter CS? 0
+Does Process 2 want to enter CS? 1
+Does Process 3 want to enter CS? 1
+Sample Output
+--- Token Ring Execution ---
+
+Token at Process 0
+Process 0 ENTERING Critical Section...
+Process 0 EXITING Critical Section
+
+Token passed to next process
+
+Token at Process 1
+Process 1 does not need CS
+
+Token passed to next process
+
+Token at Process 2
+Process 2 ENTERING Critical Section...
+Process 2 EXITING Critical Section
+
+Token passed to next process
+Commands to Compile and Run
+Step 1: Save File
+Save as:
+
+TokenRing.java
+Step 2: Compile
+javac TokenRing.java
+What happens?
+Converts Java code into bytecode.
+
+Creates:
+
+TokenRing.class
+Step 3: Run
+java TokenRing
+Output Flow
+Source Code (.java)
+        ↓
+Compilation
+        ↓
+Bytecode (.class)
+        ↓
+JVM Execution
+        ↓
+Output
+Viva Questions & Answers
+Q1. What is Token Ring Algorithm?
+A distributed mutual exclusion algorithm where a token circulates among processes and only token holder enters Critical Section.
+
+Q2. Why token is needed?
+To ensure only one process accesses shared resource at a time.
+
+Q3. Why modulus operator used?
+For circular token movement.
+
+(token + 1) % n
+Q4. What happens if token is lost?
+Processes cannot enter Critical Section.
+
+Q5. What is Critical Section?
+Code segment accessing shared resources.
+
+Q6. What is mutual exclusion?
+Allowing only one process at a time in Critical Section.
+
+Short Summary
+This program:
+
+Takes process requests
+
+Creates a token
+
+Passes token circularly
+
+Allows token holder to enter CS
+
+Prevents simultaneous access
+
+Simulates distributed mutual exclusion
+
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 30
+
+ASSIGNMENT NO. 6
+
+Title: Mutual Exclusion
+Aim: Implement token ring based mutual exclusion algorithm.
+Objective:
+1. To understand the concept of starvation, Mutual Exclusion in DS.
+2. To Achieve Mutual Exclusion In Distributed System based on Token Exchange.
+Related Theory:
+Token Ring algorithm achieves mutual exclusion in a distributed system by creating a bus
+network of processes. A logical ring is constructed with these processes and each process is
+assigned a position in the ring. Each process knows who is next in line after itself. When the ring
+is initialized, process 0 is given a token. The token circulates around the ring. When a process
+acquires the token from its neighbor, it checks to see if it is attempting to enter a critical region.
+If so, the process enters the region, does all the work it needs to, and leaves the region. After it
+has exited, it passes the token to the next process in the ring. It is not allowed to enter the critical
+region again using the same token. If a process is handed the token by its neighbor and is not
+interested in entering a critical region, it just passes the token along to the next process.
+Advantages:
+ The correctness of this algorithm is evident.
+ Only one process has the token at any instant, so only one process can be in a CS o Since
+the token circulates among processes in a well-defined order, starvation cannot occur.
+Disadvantages
+ Once a process decides it wants to enter a CS, at worst it will have to wait for every other
+process to enter and leave one critical region.
+ If the token is ever lost, it must be regenerated. In fact, detecting that it is lost is difficult,
+since the amount of time between successive appearances of the token on the network is
+not a constant. The fact that the token has not been spotted for an hour does not mean that
+it has been lost; some process may still be using it.
+ The algorithm also runs into trouble if a process crashes, but recovery is easier than in the
+other cases. If we require a process receiving the token to acknowledge receipt, a dead
+process will be detected when its neighbor tries to give it the token and fails. At that point
+the dead process can be removed from the group, and the token holder can pass the token
+to the next member down the line
+
+LAB PRACTICE – V (BE-IT, 2019 COURSE)
+
+Dept. Of Information Technology, PVGCOET & GKPIOM Page 31
+Conclusion:
+The token ring-based mutual exclusion algorithm is a well-known solution for coordinating
+access to shared resources in distributed systems. Its simple and efficient design ensures that
+only one process can access a shared resource at a time, thus preventing conflicts and ensuring
+consistency. While the algorithm can suffer from potential delays and network congestion, it
+remains a widely used and effective solution for achieving mutual exclusion in distributed
+systems.
+Outcome:
+1. Students learn concept of Mutual exclusion to prevent Race conditions.
+2. Students have implemented token ring based mutual exclusion algorithm.
+
+FAQ:
+1. What is race condition?
+2. What is deadlock and starvation?
+3. What is Mutual Exclusion?
+4. How to
+
+Assignment No. 6 – Mutual Exclusion using Token Ring Algorithm
+Aim
+To implement the Token Ring Based Mutual Exclusion Algorithm in a Distributed System.
+
+Objectives
+To understand the concepts of:
+
+Mutual Exclusion
+
+Starvation
+
+Race Condition
+
+To achieve Mutual Exclusion in Distributed Systems using Token Exchange.
+
+Introduction to Mutual Exclusion
+In distributed systems, many processes may try to access the same shared resource simultaneously.
+
+Example:
+
+Printer
+
+Database
+
+Shared File
+
+If multiple processes access the same resource at the same time, it can create:
+
+Data inconsistency
+
+Conflicts
+
+Race conditions
+
+So we use Mutual Exclusion.
+
+What is Mutual Exclusion?
+Mutual Exclusion means:
+
+Only one process can enter the Critical Section at a time.
+
+What is Critical Section?
+A Critical Section (CS) is the part of a program where shared resources are accessed.
+
+Example:
+
+Writing into database
+
+Updating bank balance
+
+Accessing shared memory
+
+What is Token Ring Algorithm?
+Token Ring is a distributed mutual exclusion algorithm.
+
+Processes are arranged in a logical ring.
+
+A special packet called Token circulates among processes.
+
+Only the process holding the token can enter the Critical Section.
+
+Working of Token Ring Algorithm
+Step-by-Step Working
+Processes form a logical ring.
+
+Initially, Process 0 gets the token.
+
+Token moves sequentially:
+
+P0 → P1 → P2 → P3 → P0
+When a process receives token:
+
+If it wants CS → enters CS
+
+Otherwise → passes token
+
+After execution:
+
+Process exits CS
+
+Passes token to next process
+
+Example
+Suppose:
+
+Process	Wants CS?
+P0	Yes
+P1	No
+P2	Yes
+P3	Yes
+Execution:
+
+Token at P0 → Enter CS
+Token at P1 → Skip
+Token at P2 → Enter CS
+Token at P3 → Enter CS
+Java Program
+import java.util.*;
+
+public class TokenRing {
+
+    public static void main(String[] args)
+            throws InterruptedException {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.print("Enter number of processes: ");
+        int n = sc.nextInt();
+
+        boolean[] request = new boolean[n];
+
+        // Input requests
+        for (int i = 0; i < n; i++) {
+
+            System.out.print(
+                    "Does Process " + i +
+                    " want to enter CS? (1/0): ");
+
+            request[i] =
+                    sc.nextInt() == 1;
+        }
+
+        int token = 0;
+
+        System.out.println(
+                "\n--- Token Ring Execution ---\n");
+
+        // Token movement
+        for (int i = 0; i < n; i++) {
+
+            System.out.println(
+                    "Token at Process " + token);
+
+            if (request[token]) {
+
+                System.out.println(
+                        "Process " + token +
+                        " ENTERING Critical Section...");
+
+                Thread.sleep(2000);
+
+                System.out.println(
+                        "Process " + token +
+                        " EXITING Critical Section\n");
+
+                request[token] = false;
+            }
+
+            else {
+
+                System.out.println(
+                        "Process " + token +
+                        " does not need CS\n");
+            }
+
+            // Pass token
+            token = (token + 1) % n;
+
+            System.out.println(
+                    "Token passed to next process\n");
+
+            Thread.sleep(1000);
+        }
+
+        System.out.println(
+                "\n--- End of Execution ---");
+
+        sc.close();
+    }
+}
+Explanation of Code
+1. Import Package
+import java.util.*;
+Used to import utility classes like:
+
+Scanner
+
+2. Class Declaration
+public class TokenRing
+Creates class named TokenRing.
+
+3. Main Method
+public static void main(String[] args)
+Execution starts from main method.
+
+4. Exception Handling
+throws InterruptedException
+Used because:
+
+Thread.sleep() may interrupt execution.
+
+5. Scanner Object
+Scanner sc = new Scanner(System.in);
+Used for taking user input.
+
+6. Number of Processes
+int n = sc.nextInt();
+Stores total number of processes.
+
+7. Boolean Array
+boolean[] request = new boolean[n];
+Stores process requests:
+
+true → wants CS
+
+false → does not want CS
+
+8. Input Loop
+for (int i = 0; i < n; i++)
+Used to take input from all processes.
+
+9. Checking Request
+request[i] = sc.nextInt() == 1;
+If user enters:
+
+1 → true
+
+0 → false
+
+10. Token Initialization
+int token = 0;
+Initially token starts from Process 0.
+
+11. Token Execution Loop
+for (int i = 0; i < n; i++)
+Token moves one full cycle.
+
+12. Current Token Process
+System.out.println("Token at Process " + token);
+Displays current token holder.
+
+13. If Condition
+if (request[token])
+Checks if process wants Critical Section.
+
+14. Enter Critical Section
+System.out.println(
+"ENTERING Critical Section");
+Process enters CS.
+
+15. Sleep Function
+Thread.sleep(2000);
+Pauses execution for 2 seconds.
+
+Purpose:
+
+Simulate process execution time.
+
+16. Exit Critical Section
+System.out.println(
+"EXITING Critical Section");
+Process leaves CS.
+
+17. Reset Request
+request[token] = false;
+Process no longer needs CS.
+
+18. Else Block
+else
+Runs if process doesn't want CS.
+
+19. Passing Token
+token = (token + 1) % n;
+Most important statement.
+
+Moves token circularly.
+
+Example:
+
+0 → 1 → 2 → 3 → 0
+20. Close Scanner
+sc.close();
+Releases resources.
+
+Output
+Sample Input
+Enter number of processes: 4
+
+Does Process 0 want to enter CS? 1
+Does Process 1 want to enter CS? 0
+Does Process 2 want to enter CS? 1
+Does Process 3 want to enter CS? 1
+Sample Output
+--- Token Ring Execution ---
+
+Token at Process 0
+Process 0 ENTERING Critical Section...
+Process 0 EXITING Critical Section
+
+Token passed to next process
+
+Token at Process 1
+Process 1 does not need CS
+
+Token passed to next process
+
+Token at Process 2
+Process 2 ENTERING Critical Section...
+Process 2 EXITING Critical Section
+Commands to Compile and Run
+Step 1: Save File
+TokenRing.java
+Step 2: Compile Program
+javac TokenRing.java
+Creates:
+
+TokenRing.class
+Step 3: Run Program
+java TokenRing
+Advantages
+Advantage	Explanation
+Simple Algorithm	Easy implementation
+Fairness	Every process gets token
+No Starvation	Token moves sequentially
+Mutual Exclusion	Only one process in CS
+Disadvantages
+Disadvantage	Explanation
+Token Loss	System stops if token lost
+Delay	Process waits for token
+Crash Problem	Failed process affects ring
+Conclusion
+The Token Ring Mutual Exclusion Algorithm ensures that only one process accesses the critical section at a time by using a circulating token. It avoids race conditions and starvation and provides fairness among processes. Though token loss and process failure are issues, it is still an effective distributed mutual exclusion technique.
+
+Outcomes
+Students learned:
+
+Mutual Exclusion
+
+Race Conditions
+
+Starvation
+
+Students implemented:
+
+Token Ring Based Mutual Exclusion Algorithm
+
+Viva / FAQ Questions
+Q1. What is Race Condition?
+When multiple processes access shared data simultaneously causing incorrect results.
+
+Q2. What is Deadlock?
+A condition where processes wait forever for resources.
+
+Q3. What is Starvation?
+A process waits indefinitely and never gets CPU/resources.
+
+Q4. What is Mutual Exclusion?
+Only one process can access Critical Section at a time.
+
+Q5. Why is token used?
+To control access to Critical Section.
+
+Q6. What happens if token is lost?
+No process can enter Critical Section until token is regenerated.
+
+Q7. Why modulus operator (%) used?
+For circular token movement.
+
+(token + 1) % n
+Time Complexity
+O(n)
+Because token visits each process once.
+
+
+what else questions will examiner ask
+
+For this Token Ring Mutual Exclusion assignment, the examiner can ask many conceptual, code-based, practical, and viva questions. Below are the most commonly asked and important questions with simple answers.
+
+Most Expected Viva Questions
+1. What is a Distributed System?
+A distributed system is a collection of multiple computers/processes connected through a network that work together as a single system.
+
+Example:
+
+ATM Network
+
+Google Servers
+
+Cloud Computing
+
+2. What is Mutual Exclusion?
+Mutual Exclusion means:
+
+Only one process can access the Critical Section at a time.
+
+It prevents data inconsistency and conflicts.
+
+3. Why is Mutual Exclusion needed?
+To prevent:
+
+Race Conditions
+
+Data corruption
+
+Simultaneous access problems
+
+4. What is Critical Section?
+Critical Section is the part of a program where shared resources are accessed.
+
+Example:
+
+Updating bank balance
+
+Writing into file/database
+
+5. What is a Token?
+A token is a special permission packet.
+
+Only the process having the token can enter the Critical Section.
+
+6. Why is it called Token Ring?
+Because:
+
+Processes are arranged logically in a ring
+
+Token moves circularly
+
+P0 → P1 → P2 → P3 → P0
+7. Which process initially gets the token?
+Process 0.
+
+int token = 0;
+8. Why do we use Boolean Array?
+boolean[] request
+To store whether a process wants Critical Section.
+
+true → Wants CS
+
+false → Does not want CS
+
+9. Why use % modulus operator?
+(token + 1) % n
+For circular movement of token.
+
+Example:
+
+3 % 4 = 3
+4 % 4 = 0
+So token returns to Process 0.
+
+10. What is Race Condition?
+When multiple processes access shared data simultaneously causing incorrect output.
+
+Example:
+Two people withdrawing money from same account simultaneously.
+
+11. What is Starvation?
+When a process waits indefinitely and never gets CPU/resource access.
+
+12. Why starvation does not occur in Token Ring?
+Because token moves sequentially to every process.
+
+Every process eventually gets token.
+
+13. What is Deadlock?
+A condition where processes wait forever for resources held by each other.
+
+14. Difference between Deadlock and Starvation?
+Deadlock	Starvation
+All processes stuck	One process waits forever
+System stops	System still works
+Circular waiting	Unfair scheduling
+15. What happens if token is lost?
+No process can enter Critical Section.
+
+New token must be regenerated.
+
+16. What happens if two tokens exist?
+Two processes may enter Critical Section simultaneously.
+
+This breaks Mutual Exclusion.
+
+17. What happens if a process crashes?
+Token passing stops.
+
+System must remove failed process from ring.
+
+18. What is Logical Ring?
+Processes are logically connected in circular order, not physically.
+
+19. Is Token Ring centralized or decentralized?
+Decentralized.
+
+No central coordinator exists.
+
+20. Advantages of Token Ring Algorithm?
+Fairness
+
+No starvation
+
+Easy implementation
+
+Mutual exclusion guaranteed
+
+21. Disadvantages of Token Ring Algorithm?
+Token loss problem
+
+Delay in large systems
+
+Process crash issue
+
+22. What is Thread.sleep()?
+Thread.sleep(2000);
+Pauses execution temporarily.
+
+Used to simulate process execution time.
+
+23. Why InterruptedException occurs?
+Because sleeping thread may get interrupted.
+
+Java forces handling using:
+
+throws InterruptedException
+24. Why Scanner is used?
+Scanner sc = new Scanner(System.in);
+Used for keyboard input.
+
+25. Difference between print() and println()
+print()	println()
+No new line	Prints new line
+26. What is Time Complexity?
+O(n)
+Because token visits each process once.
+
+27. Can same process enter CS again immediately?
+No.
+
+It must wait for token to complete cycle.
+
+28. What type of algorithm is this?
+Distributed Mutual Exclusion Algorithm.
+
+29. Why token passing is important?
+It controls access to shared resources safely.
+
+30. Why only one process enters CS?
+Because only one token exists.
+
+31. What are shared resources?
+Resources used by multiple processes.
+
+Examples:
+
+Printer
+
+File
+
+Database
+
+32. Why do we close Scanner?
+sc.close();
+To release system resources.
+
+33. Can Token Ring prevent race condition?
+Yes.
+
+Because only one process accesses CS at a time.
+
+34. What are alternatives to Token Ring?
+Centralized Algorithm
+
+Ricart-Agrawala Algorithm
+
+Lamport Algorithm
+
+35. What is Mutual Exclusion problem?
+Ensuring only one process accesses shared resource at a time.
+
+Code-Based Questions Examiner May Ask
+36. Explain this line
+request[i] = sc.nextInt() == 1;
+If input is 1:
+
+request becomes true
+
+Else:
+
+false
+
+37. Explain this line
+token = (token + 1) % n;
+Moves token circularly to next process.
+
+38. Why for loop used?
+To visit all processes one by one.
+
+39. Why array used?
+To store requests of all processes.
+
+40. What is meaning of public static void main?
+Word	Meaning
+public	Accessible everywhere
+static	No object needed
+void	No return value
+main	Entry point
+Practical/Tricky Questions
+41. Why Token Ring is better than centralized approach?
+No single point failure.
+
+42. Which is faster: Token Ring or Centralized?
+Small systems:
+
+Centralized faster
+
+Large distributed systems:
+
+Token Ring more reliable
+
+43. Can starvation occur if token is lost?
+Yes.
+
+Processes may wait forever.
+
+44. Why fairness exists in Token Ring?
+Because token follows fixed order.
+
+45. Is physical ring necessary?
+No.
+
+Only logical ring required.
+
+46. What is bus topology relation here?
+Processes communicate over network bus logically arranged in ring.
+
+47. How many processes can have token simultaneously?
+Only one.
+
+48. Can Token Ring work without network?
+No.
+
+Distributed systems need communication medium.
+
+49. What is synchronization?
+Coordination among processes to avoid conflicts.
+
+50. Real-world example of Mutual Exclusion?
+ATM account update system.
+
+Only one transaction updates balance at a time.
+
+Most Dangerous Questions Examiner Asks
+Q. Why does Token Ring guarantee Mutual Exclusion?
+Because only one token exists and only token holder enters Critical Section.
+
+Q. Why starvation impossible here?
+Because token circulates sequentially to every process.
+
+Q. What if process never releases token?
+Entire system blocks.
+
+No other process can enter CS.
+
+Q. Why modulo operator essential?
+Without modulo:
+
+token exceeds array index
+
+program crashes
+
+Modulo creates circular movement.
+
+One-Line Revision Answers
+Question	Short Answer
+Mutual Exclusion	One process at a time in CS
+Token	Permission to enter CS
+Race Condition	Simultaneous access issue
+Deadlock	Processes wait forever
+Starvation	Process never gets chance
+Critical Section	Shared resource access part
+% Operator	Circular token movement
+Token Loss	System stops
+Time Complexity	O(n)
+Thread.sleep	Delay execution
+
